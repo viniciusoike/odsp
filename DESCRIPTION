@@ -1,10 +1,10 @@
 Package: odsp
-Title: What the Package Does (One Line, Title Case)
-Version: 0.0.0.9000
+Title: Work with 'São Paulo' Origin-Destination Data
+Version: 0.0.1
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"),
+    person("Vinicius", "Oike", email = "viniciusor@ekio.io", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "YOUR-ORCID-ID"))
-Description: What the package does (one paragraph).
+Description: Import, clean, and work with 'São Paulo' Origin-Destination data in R.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
