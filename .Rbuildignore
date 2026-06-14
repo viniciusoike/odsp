@@ -4,3 +4,6 @@
 ^\.github$
 ^data-raw$
 ^cached$
+^CLAUDE\.md$
+^docs$
+^\.claude$
