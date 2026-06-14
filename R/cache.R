@@ -26,21 +26,16 @@ od_cache_dir <- function() {
   dir
 }
 
-# Base location of the pre-built data files. Configurable (option or env var) so
-# the host can move without a code change; future survey years get their own
-# location.
-#
-# A `data-2017` GitHub Release already exists on the odsp repo with these assets,
-# but odsp is currently PRIVATE, so its release assets are not anonymously
-# downloadable. Until odsp (or a dedicated public data repo) is public, the
-# default points at the public tidypod mirror. To switch:
-#   unset = "https://github.com/viniciusoike/odsp/releases/download/data-2017"
+# Base location of the pre-built data files: the `data-2017` GitHub Release on
+# the public odsp-data repo (data assets are hosted separately from the package
+# code). Configurable (option or env var) so the host can move without a code
+# change; future survey years get their own release.
 od_data_source <- function() {
   getOption(
     "odsp.data_url",
     Sys.getenv(
       "ODSP_DATA_URL",
-      unset = "https://github.com/viniciusoike/tidypod/raw/main/cached"
+      unset = "https://github.com/viniciusoike/odsp-data/releases/download/data-2017"
     )
   )
 }

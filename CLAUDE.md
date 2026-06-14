@@ -40,13 +40,17 @@ successor to the older `tidypod` package. Three data layers:
 ## Data hosting (important)
 
 Tabular data is NOT bundled; it is fetched from `od_data_source()` and cached.
-A `data-2017` GitHub Release on the odsp repo holds the assets, but **odsp is
-currently a private repo**, so those assets are not anonymously downloadable.
-The default source therefore still points at the public **tidypod** mirror
-(`github.com/viniciusoike/tidypod/raw/main/cached`). Do not delete tidypod's
-`cached/` until the data is re-hosted somewhere public (make odsp public, or a
-dedicated public data repo). To switch sources without a code change:
-`options(odsp.data_url = "...")`.
+The assets live in the **`data-2017` GitHub Release on the public
+[`odsp-data`](https://github.com/viniciusoike/odsp-data) repo** (data is hosted
+separately from the package code). Verified anonymously downloadable.
+
+To publish updated data: upload assets to a release on `odsp-data` (clone it,
+or `gh release create <tag> --repo viniciusoike/odsp-data <files>`); the source
+files are produced by `cached/run.R` + `data-raw/`. Future survey years get
+their own release tag. Override the source without a code change:
+`options(odsp.data_url = "...")` or env var `ODSP_DATA_URL`.
+
+The old `tidypod` mirror is no longer used and can be archived.
 
 ## Conventions
 

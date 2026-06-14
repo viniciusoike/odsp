@@ -66,17 +66,18 @@ Phases 0–3 implemented and tested (`devtools::test()` green):
   `import_mpod_tables.R` and `design_pod.R` removed.
 - **Docs/tests**: roxygen NAMESPACE + man/ regenerated; README rewritten;
   NEWS.md; tests for the offline surface.
-- **GitHub Release** `data-2017` created on the odsp repo with the 4 data assets.
+- **Public data hosting (done).** Data assets live in the `data-2017` Release on
+  the public **[`odsp-data`](https://github.com/viniciusoike/odsp-data)** repo
+  (separate from the package code). `od_data_source()` points there; verified
+  anonymously downloadable. odsp itself can stay private until you choose to
+  publish it.
 
 ## Open items / next steps
 
-1. **Public data hosting (blocker for retiring tidypod).** odsp is a *private*
-   repo, so its `data-2017` Release assets aren't anonymously downloadable. The
-   default data source still points at the public tidypod mirror. Decide:
-   make odsp public, or stand up a dedicated public data repo, then flip
-   `od_data_source()` to the odsp release and delete tidypod's `cached/`.
-2. **Archive tidypod** on GitHub (add a README pointer to odsp) once (1) is done.
-3. **DESCRIPTION**: replace the `YOUR-ORCID-ID` placeholder.
+1. **Archive tidypod** on GitHub — it is no longer a data dependency. Add a
+   README pointer to odsp first.
+2. **DESCRIPTION**: replace the `YOUR-ORCID-ID` placeholder.
+3. **Push/merge** the `migrate-tidypod` branch into odsp `master`.
 4. **Faithful tables**: `read_od_table(cached = FALSE)` rebuilds from the SQLite
    DB (not in repo). Consider also exposing the *original* (unaggregated) Metrô
    tables as a faithful layer, distinct from the derived ones.
