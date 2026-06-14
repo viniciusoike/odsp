@@ -21,5 +21,7 @@ od_cache_clear(files = NULL)
 List or clear the odsp data cache
 }
 \examples{
+\dontrun{
 od_cache_list()
+}
 }

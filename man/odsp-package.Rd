@@ -17,7 +17,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Vinicius Oike \email{viniciusor@ekio.io} (\href{https://orcid.org/YOUR-ORCID-ID}{ORCID}) [copyright holder]
+\strong{Maintainer}: Vinicius Oike \email{viniciusor@ekio.io} [copyright holder]
 
 }
 \keyword{internal}

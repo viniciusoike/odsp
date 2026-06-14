@@ -31,12 +31,6 @@ import_pod_travel_tables <- function(cached = TRUE, geo = FALSE, tables = "all",
     name_tables <- tables
   }
 
-  if (cached) {
-
-    lapply(name_tables, import_cached)
-
-  }
-
   # Create a connection with the database
   arquivo_db <- "data-raw/DB_ORIGEM_DESTINO_SP"
   con <- DBI::dbConnect(RSQLite::SQLite(), dbname = arquivo_db)
@@ -100,7 +94,7 @@ pod_table_travel_motive <- function(con, grouped = FALSE) {
       cat = ifelse(cat == "Procurar", "Trabalho", cat),
       cat = ifelse(cat == "Assuntos", "Outros", cat),
       subcat = ifelse(
-        .data$cat %in% c("Compras", "Lazer", "Refeição"),
+        .data$cat %in% c("Compras", "Lazer", "Refei\u00e7\u00e3o"),
         "Lazer/Compras",
         .data$cat
         )
@@ -177,14 +171,14 @@ pod_table_travel_mode <- function(con, grouped = FALSE) {
     group = c(rep("Coletivo", 5), rep("Individual", 8), "Outros")
   )
 
-  x <- c("Metrô", "Trem", "Ônibus", "automóvel", "Táxi", "moto", "Bicicleta", "A pé")
+  x <- c("Metr\u00f4", "Trem", "\u00d4nibus", "autom\u00f3vel", "T\u00e1xi", "moto", "Bicicleta", "A p\u00e9")
   x <- paste(x, collapse = "|")
 
   df_cat <- df_cat |>
     dplyr::mutate(
       cat = stringr::str_to_title(stringr::str_extract(.data$mode, x)),
       cat = ifelse(is.na(.data$cat), "Outros", .data$cat),
-      pt = ifelse(stringr::str_detect(.data$mode, "Metrô|Trem|Ônibus"), 1, 0))
+      pt = ifelse(stringr::str_detect(.data$mode, "Metr\u00f4|Trem|\u00d4nibus"), 1, 0))
 
   tbl_mode_grouped <- tbl_mode |>
     dplyr::left_join(df_cat, by = "mode") |>
@@ -227,7 +221,7 @@ pod_table_travel_mode <- function(con, grouped = FALSE) {
     dplyr::left_join(df_cat, by = "mode") |>
     dplyr::mutate(
       transport_active = dplyr::if_else(
-        .data$mode %in% c("A pé", "Bicicleta"),
+        .data$mode %in% c("A p\u00e9", "Bicicleta"),
         "Ativo",
         dplyr::if_else(.data$mode == "Outros", NA_character_, "Passivo"))
     ) |>

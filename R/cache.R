@@ -14,7 +14,9 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
 #' od_cache_dir()
+#' }
 od_cache_dir <- function() {
   dir <- getOption(
     "odsp.cache_dir",
@@ -96,7 +98,9 @@ od_cache_fetch <- function(file, refresh = FALSE, quiet = FALSE) {
 #' @export
 #'
 #' @examples
+#' \dontrun{
 #' od_cache_list()
+#' }
 od_cache_list <- function() {
   list.files(od_cache_dir(), full.names = TRUE)
 }

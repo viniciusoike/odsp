@@ -15,5 +15,7 @@ location follows R's standard per-user cache convention and can be overridden
 with the \code{odsp.cache_dir} option or the \code{ODSP_CACHE_DIR} environment variable.
 }
 \examples{
+\dontrun{
 od_cache_dir()
+}
 }

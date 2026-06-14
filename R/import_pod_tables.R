@@ -198,7 +198,7 @@ pod_table_education <- function(con) {
     educ_level = unique(educ$educ_level),
     educ_label = c(
       "Analfabetos ou Fund. Inc.", "Fundamental Comp.", "Fundamental Comp.",
-      "Médio Completo", "Superior Completo"
+      "M\u00e9dio Completo", "Superior Completo"
     ),
     educ_code = paste0("educ_", c("analf", "fund", "fund", "medio", "superior"))
   )
@@ -273,9 +273,9 @@ pod_table_income <- function(con) {
     dplyr::collect() |>
     dplyr::mutate(
       name = stringr::str_replace(.data$income_group, "Familiar...3", "income_avg"),
-      name = stringr::str_replace(name, "Familiar...5", "income_med"),
-      name = stringr::str_replace(name, "Per Capita", "income_pc"),
-      name = factor(name),
+      name = stringr::str_replace(.data$name, "Familiar...5", "income_med"),
+      name = stringr::str_replace(.data$name, "Per Capita", "income_pc"),
+      name = factor(.data$name),
       value_ipc = .data$value * ipc_fipe_adjust
     ) |>
     tidyr::pivot_wider(
@@ -431,8 +431,8 @@ pod_table_jobs_sector <- function(con) {
     dplyr::group_by(.data$code_zone) |>
     dplyr::mutate(
       sector = dplyr::case_when(
-        sector == "Secundário" ~ "secondary",
-        sector == "Terciário" ~ "tertiary",
+        sector == "Secund\u00e1rio" ~ "secondary",
+        sector == "Terci\u00e1rio" ~ "tertiary",
         sector == "Outros" ~ "sector_other"
       ),
       share = .data$total / sum(.data$total)

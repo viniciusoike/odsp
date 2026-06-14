@@ -2,8 +2,7 @@ Package: odsp
 Title: Access the 'São Paulo' Origin-Destination Survey
 Version: 0.0.1
 Authors@R:
-    person("Vinicius", "Oike", email = "viniciusor@ekio.io", role = c("aut", "cre", "cph"),
-           comment = c(ORCID = "YOUR-ORCID-ID"))
+    person("Vinicius", "Oike", email = "viniciusor@ekio.io", role = c("aut", "cre", "cph"))
 Description: Download, import, and work with data from the 'São Paulo'
     Origin-Destination Survey ('Pesquisa Origem-Destino'), conducted by
     'Metro-SP'. Provides tidy access to the survey's aggregated tables and
