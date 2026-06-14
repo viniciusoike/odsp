@@ -1,0 +1,30 @@
+test_that("od_available_years returns supported years", {
+  expect_identical(od_available_years(), 2017L)
+})
+
+test_that("list_od_tables describes zone and travel tables", {
+  tab <- list_od_tables()
+  expect_s3_class(tab, "tbl_df")
+  expect_setequal(names(tab), c("table", "kind", "description"))
+  expect_setequal(unique(tab$kind), c("zone", "travel"))
+})
+
+test_that("year validation rejects unavailable years", {
+  expect_error(read_od_zones(2099), "must be one of")
+  expect_error(read_od_table(year = 1999), "must be one of")
+})
+
+test_that("spatial readers return the bundled sf boundaries", {
+  skip_if_not_installed("sf")
+  zones <- read_od_zones()
+  expect_s3_class(zones, "sf")
+  expect_equal(nrow(zones), 517L)
+  expect_equal(nrow(read_od_districts()), 134L)
+  expect_equal(nrow(read_od_municipalities()), 39L)
+})
+
+test_that("od_dictionary documents the aggregated variables", {
+  expect_s3_class(od_dictionary, "tbl_df")
+  expect_true(all(c("variable", "label_pt", "label_en") %in% names(od_dictionary)))
+  expect_gt(nrow(od_dictionary), 0)
+})

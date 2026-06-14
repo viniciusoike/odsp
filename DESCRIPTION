@@ -1,14 +1,44 @@
 Package: odsp
-Title: Work with 'São Paulo' Origin-Destination Data
+Title: Access the 'São Paulo' Origin-Destination Survey
 Version: 0.0.1
-Authors@R: 
+Authors@R:
     person("Vinicius", "Oike", email = "viniciusor@ekio.io", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "YOUR-ORCID-ID"))
-Description: Import, clean, and work with 'São Paulo' Origin-Destination data in R.
+Description: Download, import, and work with data from the 'São Paulo'
+    Origin-Destination Survey ('Pesquisa Origem-Destino'), conducted by
+    'Metro-SP'. Provides tidy access to the survey's aggregated tables and
+    spatial boundaries (zones, districts, and municipalities), with helpers
+    for reading the household travel microdata into survey designs.
 License: MIT + file LICENSE
+URL: https://github.com/viniciusoike/odsp
+BugReports: https://github.com/viniciusoike/odsp/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.1
-Suggests: 
-    testthat (>= 3.0.0)
+RoxygenNote: 7.3.3
+Depends:
+    R (>= 2.10)
+LazyData: true
+LazyDataCompression: xz
+Imports:
+    DBI,
+    dplyr,
+    forcats,
+    haven,
+    here,
+    janitor,
+    purrr,
+    readr,
+    rlang,
+    RSQLite,
+    sf,
+    stringi,
+    stringr,
+    survey,
+    tibble,
+    tidyr,
+    vroom
+Suggests:
+    readxl,
+    testthat (>= 3.0.0),
+    withr
 Config/testthat/edition: 3

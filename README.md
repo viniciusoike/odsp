@@ -7,7 +7,26 @@
 
 ## Overview
 
-The `odsp` package provides tools for accessing and analyzing São Paulo's Origin-Destination Survey data.
+`odsp` provides tidy access to the **São Paulo Origin-Destination Survey**
+(*Pesquisa Origem-Destino*), conducted by Metrô-SP. It exposes three layers of
+data:
+
+1. **Aggregated tables** — curated, zone-level summaries (population,
+   demographics, education, income, cars, jobs, and travel) via
+   `read_od_table()` and `read_od_travel_table()`.
+2. **Spatial boundaries** — OD zones, districts, and municipalities as `sf`
+   objects via `read_od_zones()`, `read_od_districts()`,
+   `read_od_municipalities()`.
+3. **Microdata + survey designs** — read the household-travel microdata and
+   build correctly weighted `survey` designs via `read_od_microdata()` and
+   `od_survey_design()`.
+
+The aggregated tables are *derived* (editorial groupings built on the original
+Metrô-SP categories); their definitions are documented in `od_dictionary`. For
+the original, unaggregated data, use the microdata.
+
+Tabular data is downloaded on first use and cached on disk (see
+`od_cache_dir()`), so later calls are offline and fast.
 
 ## Installation
 
@@ -29,9 +48,33 @@ install.packages("odsp")
 ```r
 library(odsp)
 
-# List available tables
+# Discover what's available
 list_od_tables()
+od_available_years()
 
-# Import travel data
-trips <- import_od("trips", year = 2023)
+# Aggregated zone-level tables (downloaded + cached on first use)
+pod <- read_od_table()
+pod_sf <- read_od_table(geo = TRUE)   # joined to zone geometry
+
+# Travel tables (trip motive, mode, origin-destination, time)
+travel <- read_od_travel_table()
+
+# Spatial boundaries
+zones <- read_od_zones()
+districts <- read_od_districts()
+
+# Variable dictionary for the aggregated tables
+od_dictionary
+
+# Microdata + survey design (point at your own Metrô .sav download)
+md <- read_od_microdata("OD_2017_v1.sav")
+design <- od_survey_design(md, level = "person")
+survey::svymean(~idade, design, na.rm = TRUE)
 ```
+
+## Data source
+
+The survey is published by Metrô-SP at
+<https://www.metro.sp.gov.br/pesquisa-od/>. `odsp` redistributes the curated
+aggregated tables and boundaries, but **not** the raw microdata — download that
+yourself and pass the file path to `read_od_microdata()`.
