@@ -40,11 +40,13 @@ successor to the older `tidypod` package. Three data layers:
   `globalVariables()`.
 - `data/` — bundled `sf` boundaries + `od_dictionary` (`.rda`, xz).
 - `data-raw/` — scripts that build the **bundled** data (`shapes.R`,
-  `dictionary.R`, `DATASET.R`) and regenerate the integrity manifest
-  (`manifest.R`). Needs the raw Metrô shapefiles, which are **not** in the repo.
-- `cached/` — the data artifacts plus the build pipeline staged for `odsp-data`
-  (`run.R`, `build_pod_tables.R`, `build_pod_travel_table.R`); git-ignored and
-  `.Rbuildignore`'d, so not shipped in the package tarball.
+  `dictionary.R`, `DATASET.R`). Needs the raw Metrô shapefiles, which are
+  **not** in the repo. (The table-artifact build and integrity manifest live in
+  `odsp-data`, not here.)
+- The raw-database build pipeline and the built artifacts now live in the
+  [`odsp-data`](https://github.com/viniciusoike/odsp-data) repo under `build/`
+  and `data/`. odsp itself ships no build code or data. (`cached/` is still
+  `.Rbuildignore`'d as a local scratch dir if one is ever recreated.)
 
 ## Data hosting (important)
 
@@ -53,15 +55,14 @@ The assets live in the **`data-2017` GitHub Release on the public
 [`odsp-data`](https://github.com/viniciusoike/odsp-data) repo** (data is hosted
 separately from the package code). Verified anonymously downloadable.
 
-To publish updated data: upload assets to a release on `odsp-data` (clone it,
-or `gh release create <tag> --repo viniciusoike/odsp-data <files>`); the assets
-are produced by the build pipeline staged in `cached/` (`run.R` +
-`build_pod_*.R`). After rebuilding, regenerate the integrity manifest
-(`Rscript data-raw/manifest.R`) and paste the result into `od_data_manifest()`
-in `R/cache.R` — the manifest md5s must match the published assets or downloads
-fail their integrity check. Future survey years get their own release tag.
-Override the source without a code change: `options(odsp.data_url = "...")` or
-env var `ODSP_DATA_URL`.
+To publish updated data: rebuild the artifacts in the `odsp-data` repo
+(`Rscript build/run.R`), then upload `data/*` to a release on `odsp-data`
+(`gh release create <tag> --repo viniciusoike/odsp-data <files>`). Regenerate
+the integrity manifest there (`Rscript build/manifest.R`) and paste the result
+into `od_data_manifest()` in `R/cache.R` — the manifest md5s must match the
+published assets or downloads fail their integrity check. Future survey years
+get their own release tag. Override the source without a code change:
+`options(odsp.data_url = "...")` or env var `ODSP_DATA_URL`.
 
 The old `tidypod` mirror is no longer used and can be archived.
 
