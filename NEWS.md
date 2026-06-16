@@ -7,6 +7,13 @@ into a single, public-facing package.
 
 * `read_od_table()` and `read_od_travel_table()` import the curated, zone-level
   POD tables. Data is downloaded on first use and cached on disk.
+* `download_od_table()` and `download_od_travel_table()` pre-fetch and cache the
+  table assets for offline or scripted use, mirroring `download_od_microdata()`.
+  Downloads are verified against a bundled checksum manifest.
+* `read_od_table()` / `read_od_travel_table()` no longer take a `cached`
+  argument. odsp is now a pure serving layer: the raw-database build pipeline
+  lives in the [odsp-data](https://github.com/viniciusoike/odsp-data) repo, so
+  the tables are always read from the cached, downloaded artifacts.
 * `read_od_zones()`, `read_od_districts()`, and `read_od_municipalities()` return
   the survey boundaries as `sf` objects.
 * `list_od_tables()` and `od_available_years()` describe what is available.
@@ -15,8 +22,11 @@ into a single, public-facing package.
 
 ## Microdata
 
-* `read_od_microdata()` reads the Metrô-SP household-travel microdata from a
-  user-supplied `.sav` file (the microdata is not redistributed).
+* `download_od_microdata()` downloads the Metrô-SP household-travel microdata
+  directly from the official open-data portal and caches the `.sav` on disk. The
+  microdata is streamed from the canonical source, not redistributed by odsp.
+* `read_od_microdata()` reads the household-travel microdata; with no `path` it
+  downloads via `download_od_microdata()`, or it reads a user-supplied `.sav`.
 * `od_survey_design()` builds a correctly weighted, stratified `survey` design at
   the person, household, family, or trip level.
 

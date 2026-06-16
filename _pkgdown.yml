@@ -1,0 +1,45 @@
+url: https://viniciusoike.github.io/odsp/
+
+template:
+  bootstrap: 5
+
+reference:
+- title: Aggregated tables
+  desc: >
+    Curated, zone-level summaries. Downloaded on first use and cached on disk.
+  contents:
+  - read_od_table
+  - read_od_travel_table
+  - list_od_tables
+  - od_available_years
+
+- title: Spatial boundaries
+  desc: Bundled `sf` boundaries for the survey area.
+  contents:
+  - read_od_zones
+  - read_od_districts
+  - read_od_municipalities
+
+- title: Microdata and survey designs
+  desc: >
+    Read the user-supplied Metrô microdata and build correctly weighted
+    `survey` designs.
+  contents:
+  - read_od_microdata
+  - od_survey_design
+  - od_microdata_levels
+
+- title: Caching
+  desc: Manage the on-disk data cache.
+  contents:
+  - od_cache_dir
+  - od_cache_list
+  - od_cache_clear
+
+- title: Datasets
+  desc: Bundled spatial boundaries and the variable dictionary.
+  contents:
+  - zones
+  - districts
+  - cities
+  - od_dictionary

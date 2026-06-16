@@ -12,6 +12,7 @@ Download, import, and work with data from the 'São Paulo' Origin-Destination Su
 Useful links:
 \itemize{
   \item \url{https://github.com/viniciusoike/odsp}
+  \item \url{https://viniciusoike.github.io/odsp/}
   \item Report bugs at \url{https://github.com/viniciusoike/odsp/issues}
 }
 

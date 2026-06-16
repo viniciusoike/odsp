@@ -4,10 +4,11 @@
 \alias{read_od_microdata}
 \title{Read the POD household-travel microdata}
 \usage{
-read_od_microdata(path, year = 2017, labelled = TRUE)
+read_od_microdata(path = NULL, year = 2017, labelled = TRUE)
 }
 \arguments{
-\item{path}{Path to the POD microdata \code{.sav} file.}
+\item{path}{Path to the POD microdata \code{.sav} file. If \code{NULL} (default), the
+file is downloaded and cached via \code{\link[=download_od_microdata]{download_od_microdata()}}.}
 
 \item{year}{Survey year. See \code{\link[=od_available_years]{od_available_years()}} for supported values.}
 
@@ -24,13 +25,13 @@ distributed by Metro-SP. The data is returned faithfully (no aggregation);
 pass the result to \code{\link[=od_survey_design]{od_survey_design()}} to build a weighted survey design.
 }
 \details{
-odsp does not redistribute the microdata. Download it from
-\url{https://www.metro.sp.gov.br/pesquisa-od/} and pass the path to the \code{.sav}
-file (e.g. \code{OD_2017_v1.sav}).
+If \code{path} is \code{NULL} (default), the microdata is downloaded from Metro-SP and
+cached via \code{\link[=download_od_microdata]{download_od_microdata()}}. Pass a \code{path} to read a \code{.sav} file you
+have already downloaded yourself.
 }
 \examples{
 \dontrun{
-md <- read_od_microdata("OD_2017_v1.sav")
+md <- read_od_microdata()
 design <- od_survey_design(md, level = "person")
 }
 }

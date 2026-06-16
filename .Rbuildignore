@@ -7,3 +7,6 @@
 ^CLAUDE\.md$
 ^docs$
 ^\.claude$
+^\.Rprofile$
+^_pkgdown\.yml$
+^pkgdown$

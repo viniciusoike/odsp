@@ -46,6 +46,46 @@ od_cache_url <- function(file) {
   paste(od_data_source(), file, sep = "/")
 }
 
+# Integrity manifest -----------------------------------------------------------
+# Expected md5 + byte size for each hosted table asset, so a truncated or
+# corrupted download is caught rather than silently read. md5 (base `tools`)
+# rather than sha256 keeps this dependency-free on R >= 4.1 (`tools::sha256sum`
+# arrived in R 4.6). Keyed by file name for the current release; when survey
+# waves diverge this and od_data_source() become year-aware together. Regenerate
+# with data-raw/manifest.R after rebuilding the cached/ artifacts.
+od_data_manifest <- function() {
+  list(
+    "geo_pod.rds"        = list(md5 = "1e812b17be1b138e0054eba3556d6d28", bytes = 2906638L),
+    "tbl_pod.csv.gz"     = list(md5 = "c7553a8cf7c53214561f6ee0f73b8605", bytes = 274312L),
+    "geo_pod_travel.rds" = list(md5 = "c6f416a0325b42d09dc1fd094650608c", bytes = 4949596L),
+    "tbl_pod_travel.rds" = list(md5 = "ac74a35a988ac937b334072fa3cd4789", bytes = 647802L)
+  )
+}
+
+# Verify a file against the manifest. A no-op for files not listed (e.g. an
+# overridden source). Aborts with a classed condition so od_cache_fetch() can
+# clean up and tests can assert on it.
+od_verify_file <- function(path, file) {
+  spec <- od_data_manifest()[[file]]
+  if (is.null(spec)) {
+    return(invisible(path))
+  }
+  bytes <- file.info(path)$size
+  md5 <- unname(tools::md5sum(path))
+  if (!isTRUE(bytes == spec$bytes) || !isTRUE(md5 == spec$md5)) {
+    rlang::abort(
+      c(
+        sprintf("Downloaded '%s' failed its integrity check.", file),
+        i = sprintf("expected md5 %s (%d bytes)", spec$md5, spec$bytes),
+        x = sprintf("got      md5 %s (%s bytes)", md5, bytes),
+        i = "Retry, or set `options(odsp.data_url = ...)` if you host the data yourself."
+      ),
+      class = "odsp_checksum_error"
+    )
+  }
+  invisible(path)
+}
+
 #' Fetch a data file, using the on-disk cache
 #'
 #' Downloads `file` from the configured data source on first use and returns the
@@ -87,6 +127,15 @@ od_cache_fetch <- function(file, refresh = FALSE, quiet = FALSE) {
       call. = FALSE
     )
   }
+
+  # Verify integrity; drop the bad copy so a retry re-downloads.
+  tryCatch(
+    od_verify_file(dest, file),
+    odsp_checksum_error = function(e) {
+      unlink(dest)
+      stop(e)
+    }
+  )
 
   dest
 }

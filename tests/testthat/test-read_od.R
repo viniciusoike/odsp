@@ -23,6 +23,34 @@ test_that("spatial readers return the bundled sf boundaries", {
   expect_equal(nrow(read_od_municipalities()), 39L)
 })
 
+test_that("download_od_table validates the year", {
+  expect_error(download_od_table(1999), "must be one of")
+  expect_error(download_od_travel_table(1999), "must be one of")
+})
+
+test_that("the table downloaders fetch the right assets and pass refresh", {
+  calls <- list()
+  testthat::local_mocked_bindings(
+    od_cache_fetch = function(file, refresh = FALSE, quiet = FALSE) {
+      calls[[length(calls) + 1L]] <<- list(file = file, refresh = refresh)
+      file.path(tempdir(), file)
+    }
+  )
+
+  paths <- download_od_table(refresh = TRUE, quiet = TRUE)
+  expect_setequal(vapply(calls, `[[`, "", "file"), c("tbl_pod.csv.gz", "geo_pod.rds"))
+  expect_true(all(vapply(calls, `[[`, logical(1), "refresh")))
+  expect_length(paths, 2)
+
+  calls <- list()
+  download_od_travel_table(quiet = TRUE)
+  expect_setequal(
+    vapply(calls, `[[`, "", "file"),
+    c("tbl_pod_travel.rds", "geo_pod_travel.rds")
+  )
+  expect_false(any(vapply(calls, `[[`, logical(1), "refresh")))
+})
+
 test_that("od_dictionary documents the aggregated variables", {
   expect_s3_class(od_dictionary, "tbl_df")
   expect_true(all(c("variable", "label_pt", "label_en") %in% names(od_dictionary)))

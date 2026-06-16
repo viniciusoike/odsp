@@ -4,25 +4,17 @@
 \alias{read_od_travel_table}
 \title{Read the São Paulo Origin-Destination travel tables}
 \usage{
-read_od_travel_table(
-  year = 2017,
-  geo = FALSE,
-  cached = TRUE,
-  tables = "all",
-  refresh = FALSE
-)
+read_od_travel_table(year = 2017, geo = FALSE, tables = "all", refresh = FALSE)
 }
 \arguments{
 \item{year}{Survey year. See \code{\link[=od_available_years]{od_available_years()}} for supported values.}
 
 \item{geo}{If \code{TRUE}, returns an \code{sf} object joined to the OD zone geometry.}
 
-\item{cached}{If \code{TRUE} (default) downloads pre-built tables. If \code{FALSE},
-rebuilds from the local survey database (requires the raw database in
-\verb{data-raw/}).}
-
 \item{tables}{Which tables to include. Defaults to \code{"all"}. See
-\code{\link[=list_od_tables]{list_od_tables()}} for the available table names.}
+\code{\link[=list_od_tables]{list_od_tables()}} for the available table names. \code{\link[=read_od_travel_table]{read_od_travel_table()}}
+honours this; \code{\link[=read_od_table]{read_od_table()}} returns the full cached zone table (a single
+wide frame that cannot be subset).}
 
 \item{refresh}{If \code{TRUE}, ignore any cached copy and re-download.}
 }

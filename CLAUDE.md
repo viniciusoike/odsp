@@ -13,8 +13,11 @@ successor to the older `tidypod` package. Three data layers:
    *derived* zone-level summaries. Downloaded on first use and disk-cached.
 2. **Spatial boundaries** — `read_od_zones()`, `read_od_districts()`,
    `read_od_municipalities()`. Bundled `sf` objects.
-3. **Microdata + survey designs** — `read_od_microdata()` (reader-only; user
-   supplies their own Metrô `.sav`) and `od_survey_design()`.
+3. **Microdata + survey designs** — `download_od_microdata()` fetches the
+   official `.sav` directly from Metrô's open-data portal and caches it;
+   `read_od_microdata()` reads it (downloads automatically when `path = NULL`, or
+   reads a user-supplied `.sav`) and `od_survey_design()` builds the design.
+   odsp streams from the canonical source — it does not re-host the microdata.
 
 ## Architecture
 
@@ -22,20 +25,26 @@ successor to the older `tidypod` package. Three data layers:
   `od_available_years()`, year validation (`check_od_year()`).
 - `R/cache.R` — download-and-cache layer (`od_cache_dir/list/clear`,
   `od_cache_fetch()`, `od_data_source()`, `od_cache_url()`).
-- `R/read_microdata.R` — microdata reader + `survey` design builder.
-- `R/import_pod_tables.R`, `R/import_pod_travel_table.R` — **internal** engines
-  (`import_pod_*`, `pod_table_*`) that build the tables from the SQLite database
-  or read the cached artifacts. Not exported.
+- `R/read_microdata.R` — microdata downloader (`download_od_microdata()`,
+  `od_microdata_manifest/url()` — per-wave zip URL + in-archive `.sav` path,
+  source overridable via `odsp.microdata_url` / `ODSP_MICRODATA_URL`), reader,
+  and `survey` design builder.
+- `R/read_cached_tables.R` — **internal** cached-table readers
+  (`read_cached_pod_tables()`, `read_cached_pod_travel_tables()`) that fetch the
+  pre-built artifacts and shape them for the public readers. odsp is a pure
+  serving layer; the raw-database build pipeline lives in the `odsp-data` repo,
+  not here (see `docs/RELOCATION_PLAN.md`).
 - `R/clean_pod_survey.R`, `R/pod_microdata_table.R`, `R/pod_tables_overall.R` —
   internal/experimental survey helpers, not part of the public path.
 - `R/data.R` — roxygen docs for bundled datasets. `R/utils.R` —
-  `globalVariables()` + deflator constants.
+  `globalVariables()`.
 - `data/` — bundled `sf` boundaries + `od_dictionary` (`.rda`, xz).
-- `data-raw/` — scripts that build the bundled data (`shapes.R`, `pod_tables.R`,
-  `dictionary.R`, `DATASET.R`). Needs the raw Metrô DB/shapefiles, which are
-  **not** in the repo.
-- `cached/` — the data artifacts (git-ignored); published as GitHub Release
-  assets, not shipped in the package tarball.
+- `data-raw/` — scripts that build the **bundled** data (`shapes.R`,
+  `dictionary.R`, `DATASET.R`) and regenerate the integrity manifest
+  (`manifest.R`). Needs the raw Metrô shapefiles, which are **not** in the repo.
+- `cached/` — the data artifacts plus the build pipeline staged for `odsp-data`
+  (`run.R`, `build_pod_tables.R`, `build_pod_travel_table.R`); git-ignored and
+  `.Rbuildignore`'d, so not shipped in the package tarball.
 
 ## Data hosting (important)
 
@@ -45,10 +54,14 @@ The assets live in the **`data-2017` GitHub Release on the public
 separately from the package code). Verified anonymously downloadable.
 
 To publish updated data: upload assets to a release on `odsp-data` (clone it,
-or `gh release create <tag> --repo viniciusoike/odsp-data <files>`); the source
-files are produced by `cached/run.R` + `data-raw/`. Future survey years get
-their own release tag. Override the source without a code change:
-`options(odsp.data_url = "...")` or env var `ODSP_DATA_URL`.
+or `gh release create <tag> --repo viniciusoike/odsp-data <files>`); the assets
+are produced by the build pipeline staged in `cached/` (`run.R` +
+`build_pod_*.R`). After rebuilding, regenerate the integrity manifest
+(`Rscript data-raw/manifest.R`) and paste the result into `od_data_manifest()`
+in `R/cache.R` — the manifest md5s must match the published assets or downloads
+fail their integrity check. Future survey years get their own release tag.
+Override the source without a code change: `options(odsp.data_url = "...")` or
+env var `ODSP_DATA_URL`.
 
 The old `tidypod` mirror is no longer used and can be archived.
 
@@ -79,5 +92,6 @@ devtools::check()         # full R CMD check
 
 `read_od_table()` returns *editorial* aggregations (age → young/adult/elder,
 jobs → broad sectors, income bands, etc.). These definitions live in the
-`pod_table_*` builders and are documented in `od_dictionary`. Keep this
-distinction explicit: the canonical, unaggregated source is the microdata.
+`pod_table_*` builders (now in `odsp-data`, staged under `cached/`) and are
+documented in `od_dictionary`. Keep this distinction explicit: the canonical,
+unaggregated source is the microdata.

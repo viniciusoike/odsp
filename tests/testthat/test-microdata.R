@@ -1,6 +1,23 @@
-test_that("read_od_microdata requires a real .sav path", {
-  expect_error(read_od_microdata(), "must point to the POD microdata")
-  expect_error(read_od_microdata("does-not-exist.sav"), "must point to the POD microdata")
+test_that("read_od_microdata rejects a non-existent path", {
+  expect_error(
+    read_od_microdata("does-not-exist.sav"),
+    "must point to the POD microdata"
+  )
+})
+
+test_that("the microdata manifest resolves a year to a zip + .sav", {
+  spec <- od_microdata_manifest()[["2017"]]
+  expect_match(spec$url, "^https://.*\\.zip$")
+  expect_match(spec$sav, "\\.sav$")
+})
+
+test_that("the microdata URL is configurable", {
+  withr::local_options(odsp.microdata_url = "https://example.com/od.zip")
+  expect_identical(od_microdata_url(2017), "https://example.com/od.zip")
+})
+
+test_that("download_od_microdata validates the year", {
+  expect_error(download_od_microdata(1999), "`year` must be one of")
 })
 
 test_that("od_microdata_levels lists the four levels", {

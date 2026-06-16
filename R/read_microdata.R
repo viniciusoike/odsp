@@ -16,17 +16,128 @@ od_microdata_levels <- function() {
   c("person", "household", "family", "trip")
 }
 
+# Microdata source -------------------------------------------------------------
+# The POD microdata is published on Metro-SP's open-data (DKAN) portal as a
+# single zip per survey wave. `download_od_microdata()` fetches that official
+# zip and extracts the SPSS file: odsp streams the microdata from the canonical
+# source and never re-hosts it. Each manifest entry records the zip URL and the
+# path of the `.sav` inside the archive.
+
+od_microdata_manifest <- function() {
+  list(
+    `2017` = list(
+      url = "https://transparencia.metrosp.com.br/sites/default/files/OD-2017.zip",
+      sav = "OD-2017/Banco de Dados-OD2017/OD_2017_v1.sav"
+    )
+  )
+}
+
+# Resolve the zip URL for a year, allowing an override via option/env var so the
+# source can move without a code change (mirrors od_data_source()).
+od_microdata_url <- function(year) {
+  default <- od_microdata_manifest()[[as.character(year)]]$url
+  getOption(
+    "odsp.microdata_url",
+    Sys.getenv("ODSP_MICRODATA_URL", unset = default)
+  )
+}
+
+#' Download the POD household-travel microdata from Metro-SP
+#'
+#' Downloads the official Origin-Destination survey microdata directly from
+#' Metro-SP's open-data portal and returns the path to the extracted SPSS
+#' (`.sav`) file, cached on disk (see [od_cache_dir()]). Subsequent calls reuse
+#' the cache unless `refresh = TRUE`.
+#'
+#' odsp does not redistribute the microdata: it is downloaded from the canonical
+#' source (<https://transparencia.metrosp.com.br/dataset/pesquisa-origem-e-destino>).
+#' Pass the returned path to [read_od_microdata()], or simply call
+#' [read_od_microdata()] with no `path` to download and read in one step.
+#'
+#' @param year Survey year. See [od_available_years()] for supported values.
+#' @param refresh If `TRUE`, re-download even when a cached copy exists.
+#' @param quiet If `TRUE`, suppress the download progress message.
+#'
+#' @return The path to the cached `.sav` file.
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' sav <- download_od_microdata(2017)
+#' md <- read_od_microdata(sav)
+#' }
+download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
+  check_od_year(year)
+  spec <- od_microdata_manifest()[[as.character(year)]]
+  url <- od_microdata_url(year)
+  sav_name <- basename(spec$sav)
+  dest <- file.path(od_cache_dir(), sav_name)
+
+  if (!refresh && file.exists(dest)) {
+    return(dest)
+  }
+
+  if (!quiet) {
+    message("Downloading POD ", year, " microdata from ", url)
+  }
+
+  tmp <- tempfile(fileext = ".zip")
+  on.exit(unlink(tmp), add = TRUE)
+
+  ok <- tryCatch(
+    {
+      utils::download.file(url, destfile = tmp, mode = "wb", quiet = quiet)
+      TRUE
+    },
+    error = function(e) FALSE
+  )
+  if (!ok || !file.exists(tmp)) {
+    stop(
+      "Failed to download the POD ", year, " microdata from ", url,
+      ".\nCheck your internet connection or set `options(odsp.microdata_url = ...)`.",
+      call. = FALSE
+    )
+  }
+
+  # Locate the .sav inside the archive. Prefer the manifest path, but fall back
+  # to matching by file name in case the archive layout shifts between waves.
+  members <- utils::unzip(tmp, list = TRUE)$Name
+  member <- spec$sav
+  if (!member %in% members) {
+    hits <- grep(paste0("(^|/)", sav_name, "$"), members, value = TRUE)
+    if (length(hits) == 0) {
+      stop(
+        "Could not find '", sav_name, "' inside the downloaded archive.",
+        call. = FALSE
+      )
+    }
+    member <- hits[[1]]
+  }
+
+  exdir <- tempfile()
+  on.exit(unlink(exdir, recursive = TRUE), add = TRUE)
+  utils::unzip(tmp, files = member, exdir = exdir, junkpaths = TRUE)
+
+  extracted <- file.path(exdir, basename(member))
+  if (!file.exists(extracted) || !file.copy(extracted, dest, overwrite = TRUE)) {
+    stop("Failed to extract the microdata file to the cache.", call. = FALSE)
+  }
+
+  dest
+}
+
 #' Read the POD household-travel microdata
 #'
 #' Reads the Origin-Destination survey microdata from the SPSS (`.sav`) file
 #' distributed by Metro-SP. The data is returned faithfully (no aggregation);
 #' pass the result to [od_survey_design()] to build a weighted survey design.
 #'
-#' odsp does not redistribute the microdata. Download it from
-#' <https://www.metro.sp.gov.br/pesquisa-od/> and pass the path to the `.sav`
-#' file (e.g. `OD_2017_v1.sav`).
+#' If `path` is `NULL` (default), the microdata is downloaded from Metro-SP and
+#' cached via [download_od_microdata()]. Pass a `path` to read a `.sav` file you
+#' have already downloaded yourself.
 #'
-#' @param path Path to the POD microdata `.sav` file.
+#' @param path Path to the POD microdata `.sav` file. If `NULL` (default), the
+#'   file is downloaded and cached via [download_od_microdata()].
 #' @param year Survey year. See [od_available_years()] for supported values.
 #' @param labelled If `TRUE` (default), convert SPSS labelled columns to factors
 #'   with ASCII-transliterated labels. Identifier, weight, income, quantity, age,
@@ -37,16 +148,18 @@ od_microdata_levels <- function() {
 #'
 #' @examples
 #' \dontrun{
-#' md <- read_od_microdata("OD_2017_v1.sav")
+#' md <- read_od_microdata()
 #' design <- od_survey_design(md, level = "person")
 #' }
-read_od_microdata <- function(path, year = 2017, labelled = TRUE) {
+read_od_microdata <- function(path = NULL, year = 2017, labelled = TRUE) {
   check_od_year(year)
 
-  if (missing(path) || !is.character(path) || !file.exists(path)) {
+  if (is.null(path)) {
+    path <- download_od_microdata(year)
+  } else if (!is.character(path) || length(path) != 1L || !file.exists(path)) {
     stop(
-      "`path` must point to the POD microdata '.sav' file. Download it from ",
-      "https://www.metro.sp.gov.br/pesquisa-od/ .",
+      "`path` must point to the POD microdata '.sav' file, or be left NULL to ",
+      "download it automatically. See `download_od_microdata()`.",
       call. = FALSE
     )
   }
@@ -89,6 +202,7 @@ labelled_ascii <- function(x) {
 #'   `"trip"`. See [od_microdata_levels()].
 #'
 #' @return A [survey::svydesign()] object.
+#' @importFrom rlang .data
 #' @export
 #'
 #' @examples

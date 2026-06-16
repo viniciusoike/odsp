@@ -9,7 +9,7 @@ Description: Download, import, and work with data from the 'São Paulo'
     spatial boundaries (zones, districts, and municipalities), with helpers
     for reading the household travel microdata into survey designs.
 License: MIT + file LICENSE
-URL: https://github.com/viniciusoike/odsp
+URL: https://github.com/viniciusoike/odsp, https://viniciusoike.github.io/odsp/
 BugReports: https://github.com/viniciusoike/odsp/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -19,25 +19,23 @@ Depends:
 LazyData: true
 LazyDataCompression: xz
 Imports:
-    DBI,
     dplyr,
     forcats,
     haven,
-    here,
-    janitor,
-    purrr,
     readr,
     rlang,
-    RSQLite,
     sf,
     stringi,
-    stringr,
     survey,
     tibble,
-    tidyr,
     vroom
 Suggests:
+    knitr,
     readxl,
+    rmarkdown,
+    stringr,
     testthat (>= 3.0.0),
     withr
+VignetteBuilder: knitr
+Config/Needs/website: pkgdown
 Config/testthat/edition: 3

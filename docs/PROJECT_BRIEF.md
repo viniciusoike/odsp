@@ -48,8 +48,11 @@ the name, only covers the SP POD. odsp's differentiators (the moat):
 4. **Year-parameterize every function** from day one (`year =` + `check_od_year()`),
    so adding survey waves is non-breaking.
 5. Bundle only lightweight shapefiles + dictionary; **host tabular data
-   externally** with on-disk caching. **Microdata = reader, not redistributor**
-   (Metrô licensing).
+   externally** with on-disk caching. **Microdata = stream from canonical
+   source, not redistributor** (Metrô licensing). `download_od_microdata()`
+   fetches the official `.sav` directly from Metrô's open-data (DKAN) portal and
+   caches it; odsp never re-hosts it. The portal hosts every wave (1977–2017)
+   under one stable URL pattern, so adding waves is a manifest entry.
 6. Horizon: temporal harmonization, starting with a **2017 + 2022 crosswalk**.
 
 ## Status — what's done (branch `migrate-tidypod`)
@@ -81,12 +84,23 @@ Phases 0–3 implemented and tested (`devtools::test()` green):
 4. **Faithful tables**: `read_od_table(cached = FALSE)` rebuilds from the SQLite
    DB (not in repo). Consider also exposing the *original* (unaggregated) Metrô
    tables as a faithful layer, distinct from the derived ones.
+   _Decided 2026-06-15: microdata is streamed from Metrô's DKAN portal via
+   `download_od_microdata()`, never mirrored (license unspecified; keeps the
+   CRAN/rOpenSci posture clean)._ _Still open:_ move the internal build engines
+   (`import_pod_*`, `pod_table_*`) out of `R/` into `data-raw/` so the shipped
+   package contains consumer code only — no second package needed, the data
+   already lives in the separate `odsp-data` repo.
 5. **Dashboard rebuild**: re-point `shiny-pod-dashboard` at `odsp` as its data
    layer; modernize the map stack (leaflet or tmap v4).
 6. **Temporal harmonization**: build the 2017 + 2022 crosswalk (questionnaire is
    consistent; zone shapefiles shift slightly). Author's position at Inspir/Ekio
    could enable a Metrô collaboration for the full 1960s→present harmonization.
-7. **CRAN / rOpenSci** readiness: vignette(s), examples, full `R CMD check`.
+7. **CRAN / rOpenSci** readiness. _In progress:_ a "Getting started" vignette
+   (`vignettes/odsp.Rmd`), a pkgdown site (`_pkgdown.yml` + `pkgdown.yaml`
+   workflow deploying to GitHub Pages), and a clean `R CMD check` (0/0/0) are
+   done; examples are CRAN-safe (network/file/disk examples wrapped). Remaining:
+   a second topic-specific vignette (e.g. survey microdata), `cran-comments`,
+   and a submission pass.
 
 ## Key facts to remember
 
