@@ -55,7 +55,7 @@ the name, only covers the SP POD. odsp's differentiators (the moat):
    under one stable URL pattern, so adding waves is a manifest entry.
 6. Horizon: temporal harmonization, starting with a **2017 + 2022 crosswalk**.
 
-## Status — what's done (branch `migrate-tidypod`)
+## Status — what's done (on `master`)
 
 Phases 0–3 implemented and tested (`devtools::test()` green):
 
@@ -74,28 +74,33 @@ Phases 0–3 implemented and tested (`devtools::test()` green):
   (separate from the package code). `od_data_source()` points there; verified
   anonymously downloadable. odsp itself can stay private until you choose to
   publish it.
+- **Pure serving layer (done, 2026-06-15).** The raw-database build pipeline
+  (`import_pod_*`, `pod_table_*`, `connect_pod_db`) was relocated out of the
+  package into `odsp-data` (`build/` + `data/`); odsp now reads only the cached,
+  downloaded artifacts via the internal `read_cached_*` readers. Downloads are
+  integrity-checked against a bundled md5 manifest (`od_data_manifest()`), with
+  explicit prefetch via `download_od_table()` / `download_od_travel_table()`.
+  The `cached` argument was dropped from the public readers. Verified end-to-end
+  against the live Release; `R CMD check` 0/0/0.
 
 ## Open items / next steps
 
 1. **Archive tidypod** on GitHub — it is no longer a data dependency. Add a
    README pointer to odsp first.
-2. **DESCRIPTION**: replace the `YOUR-ORCID-ID` placeholder.
-3. **Push/merge** the `migrate-tidypod` branch into odsp `master`.
-4. **Faithful tables**: `read_od_table(cached = FALSE)` rebuilds from the SQLite
-   DB (not in repo). Consider also exposing the *original* (unaggregated) Metrô
-   tables as a faithful layer, distinct from the derived ones.
+2. **Faithful tables**: consider exposing the *original* (unaggregated) Metrô
+   tables as a faithful layer, distinct from the derived editorial groupings.
    _Decided 2026-06-15: microdata is streamed from Metrô's DKAN portal via
    `download_od_microdata()`, never mirrored (license unspecified; keeps the
-   CRAN/rOpenSci posture clean)._ _Still open:_ move the internal build engines
-   (`import_pod_*`, `pod_table_*`) out of `R/` into `data-raw/` so the shipped
-   package contains consumer code only — no second package needed, the data
-   already lives in the separate `odsp-data` repo.
-5. **Dashboard rebuild**: re-point `shiny-pod-dashboard` at `odsp` as its data
+   CRAN/rOpenSci posture clean)._
+3. **Add the 2023 survey wave** — now a repeatable process: build artifacts in
+   `odsp-data` (`Rscript build/run.R`), cut a `data-2023` Release, then add a
+   manifest entry in `od_data_manifest()` and bump `od_available_years()`.
+4. **Dashboard rebuild**: re-point `shiny-pod-dashboard` at `odsp` as its data
    layer; modernize the map stack (leaflet or tmap v4).
-6. **Temporal harmonization**: build the 2017 + 2022 crosswalk (questionnaire is
+5. **Temporal harmonization**: build the 2017 + 2022 crosswalk (questionnaire is
    consistent; zone shapefiles shift slightly). Author's position at Inspir/Ekio
    could enable a Metrô collaboration for the full 1960s→present harmonization.
-7. **CRAN / rOpenSci** readiness. _In progress:_ a "Getting started" vignette
+6. **CRAN / rOpenSci** readiness. _In progress:_ a "Getting started" vignette
    (`vignettes/odsp.Rmd`), a pkgdown site (`_pkgdown.yml` + `pkgdown.yaml`
    workflow deploying to GitHub Pages), and a clean `R CMD check` (0/0/0) are
    done; examples are CRAN-safe (network/file/disk examples wrapped). Remaining:
