@@ -63,7 +63,12 @@ check_od_year <- function(year) {
 #' read_od_table()
 #' read_od_table(geo = TRUE)
 #' }
-read_od_table <- function(year = 2017, geo = FALSE, tables = "all", refresh = FALSE) {
+read_od_table <- function(
+  year = 2017,
+  geo = FALSE,
+  tables = "all",
+  refresh = FALSE
+) {
   check_od_year(year)
   if (!identical(tables, "all")) {
     rlang::warn(
@@ -89,7 +94,12 @@ read_od_table <- function(year = 2017, geo = FALSE, tables = "all", refresh = FA
 #' travel <- read_od_travel_table()
 #' names(travel)
 #' }
-read_od_travel_table <- function(year = 2017, geo = FALSE, tables = "all", refresh = FALSE) {
+read_od_travel_table <- function(
+  year = 2017,
+  geo = FALSE,
+  tables = "all",
+  refresh = FALSE
+) {
   check_od_year(year)
   read_cached_pod_travel_tables(geo = geo, tables = tables, refresh = refresh)
 }
@@ -119,12 +129,20 @@ read_od_travel_table <- function(year = 2017, geo = FALSE, tables = "all", refre
 #' }
 download_od_table <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   check_od_year(year)
-  od_prefetch(c("tbl_pod.csv.gz", "geo_pod.rds"), refresh = refresh, quiet = quiet)
+  od_prefetch(
+    c("tbl_pod.csv.gz", "geo_pod.rds"),
+    refresh = refresh,
+    quiet = quiet
+  )
 }
 
 #' @rdname download_od_table
 #' @export
-download_od_travel_table <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
+download_od_travel_table <- function(
+  year = 2017,
+  refresh = FALSE,
+  quiet = FALSE
+) {
   check_od_year(year)
   od_prefetch(
     c("tbl_pod_travel.rds", "geo_pod_travel.rds"),

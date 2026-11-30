@@ -17,8 +17,11 @@ read_cached_pod_tables <- function(geo = FALSE, refresh = FALSE) {
 }
 
 # Travel tables: a named list; honour the requested subset.
-read_cached_pod_travel_tables <- function(geo = FALSE, tables = "all",
-                                          refresh = FALSE) {
+read_cached_pod_travel_tables <- function(
+  geo = FALSE,
+  tables = "all",
+  refresh = FALSE
+) {
   all_tables <- c("motive", "mode", "od", "time")
   if (identical(tables, "all")) {
     name_tables <- all_tables
@@ -31,6 +34,8 @@ read_cached_pod_travel_tables <- function(geo = FALSE, tables = "all",
   dat <- readr::read_rds(od_cache_fetch(file, refresh = refresh))
 
   keep <- intersect(paste0("travel_", name_tables), names(dat))
-  if (length(keep) > 0) dat <- dat[keep]
+  if (length(keep) > 0) {
+    dat <- dat[keep]
+  }
   dat
 }

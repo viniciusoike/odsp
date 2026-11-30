@@ -93,7 +93,10 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   )
   if (!ok || !file.exists(tmp)) {
     stop(
-      "Failed to download the POD ", year, " microdata from ", url,
+      "Failed to download the POD ",
+      year,
+      " microdata from ",
+      url,
       ".\nCheck your internet connection or set `options(odsp.microdata_url = ...)`.",
       call. = FALSE
     )
@@ -107,7 +110,9 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
     hits <- grep(paste0("(^|/)", sav_name, "$"), members, value = TRUE)
     if (length(hits) == 0) {
       stop(
-        "Could not find '", sav_name, "' inside the downloaded archive.",
+        "Could not find '",
+        sav_name,
+        "' inside the downloaded archive.",
         call. = FALSE
       )
     }
@@ -119,7 +124,9 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   utils::unzip(tmp, files = member, exdir = exdir, junkpaths = TRUE)
 
   extracted <- file.path(exdir, basename(member))
-  if (!file.exists(extracted) || !file.copy(extracted, dest, overwrite = TRUE)) {
+  if (
+    !file.exists(extracted) || !file.copy(extracted, dest, overwrite = TRUE)
+  ) {
     stop("Failed to extract the microdata file to the cache.", call. = FALSE)
   }
 
@@ -175,7 +182,15 @@ read_od_microdata <- function(path = NULL, year = 2017, labelled = TRUE) {
     pod <- dplyr::mutate(
       pod,
       dplyr::across(
-        -dplyr::contains(c("fe_", "renda_", "qt_", "idade", "zona", "co_", "id_")),
+        -dplyr::contains(c(
+          "fe_",
+          "renda_",
+          "qt_",
+          "idade",
+          "zona",
+          "co_",
+          "id_"
+        )),
         labelled_ascii
       )
     )
@@ -211,17 +226,20 @@ labelled_ascii <- function(x) {
 #' design <- od_survey_design(md, level = "household")
 #' survey::svymean(~idade, design, na.rm = TRUE)
 #' }
-od_survey_design <- function(data, level = c("person", "household", "family", "trip")) {
+od_survey_design <- function(
+  data,
+  level = c("person", "household", "family", "trip")
+) {
   level <- match.arg(level)
   stopifnot(is.data.frame(data))
   rlang::check_installed("survey", "to build survey designs.")
 
   spec <- switch(
     level,
-    person    = list(weight = "fe_pess", id = "id_pess"),
-    household = list(weight = "fe_dom",  id = "id_dom"),
-    family    = list(weight = "fe_fam",  id = "id_fam"),
-    trip      = list(weight = "fe_via",  id = NULL)
+    person = list(weight = "fe_pess", id = "id_pess"),
+    household = list(weight = "fe_dom", id = "id_dom"),
+    family = list(weight = "fe_fam", id = "id_fam"),
+    trip = list(weight = "fe_via", id = NULL)
   )
 
   missing_cols <- setdiff(c(spec$weight, spec$id, "zona"), names(data))

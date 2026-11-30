@@ -38,7 +38,10 @@ test_that("the table downloaders fetch the right assets and pass refresh", {
   )
 
   paths <- download_od_table(refresh = TRUE, quiet = TRUE)
-  expect_setequal(vapply(calls, `[[`, "", "file"), c("tbl_pod.csv.gz", "geo_pod.rds"))
+  expect_setequal(
+    vapply(calls, `[[`, "", "file"),
+    c("tbl_pod.csv.gz", "geo_pod.rds")
+  )
   expect_true(all(vapply(calls, `[[`, logical(1), "refresh")))
   expect_length(paths, 2)
 
@@ -53,6 +56,8 @@ test_that("the table downloaders fetch the right assets and pass refresh", {
 
 test_that("od_dictionary documents the aggregated variables", {
   expect_s3_class(od_dictionary, "tbl_df")
-  expect_true(all(c("variable", "label_pt", "label_en") %in% names(od_dictionary)))
+  expect_true(all(
+    c("variable", "label_pt", "label_en") %in% names(od_dictionary)
+  ))
   expect_gt(nrow(od_dictionary), 0)
 })

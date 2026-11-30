@@ -15,9 +15,15 @@ clean_geometry <- function(shp) {
 }
 
 # Import raw shapefiles
-muni <- st_read(here::here("data-raw/OD-2017/Mapas-OD2017/Shape-OD2017/Municipios_2017_region.shp"))
-dstr <- st_read(here::here("data-raw/OD-2017/Mapas-OD2017/Shape-OD2017/Distritos_2017_region.shp"))
-zone <- st_read(here::here("data-raw/OD-2017/Mapas-OD2017/Shape-OD2017/Zonas_2017_region.shp"))
+muni <- st_read(here::here(
+  "data-raw/OD-2017/Mapas-OD2017/Shape-OD2017/Municipios_2017_region.shp"
+))
+dstr <- st_read(here::here(
+  "data-raw/OD-2017/Mapas-OD2017/Shape-OD2017/Distritos_2017_region.shp"
+))
+zone <- st_read(here::here(
+  "data-raw/OD-2017/Mapas-OD2017/Shape-OD2017/Zonas_2017_region.shp"
+))
 
 # Cities
 
@@ -102,16 +108,16 @@ district_regions <- read_csv("data-raw/district_regions.csv")
 
 # Auxiliar data.frame with code_regions for each region
 id_regions <- tribble(
-  ~code_region, ~name_region,
-  1, "Centro",
-  2, "Leste I",
-  3, "Centro-Sul",
-  4, "Centro-Oeste",
-  5, "Norte II",
-  6, "Norte I",
-  7, "Leste II",
-  8, "Sul",
-  9, "Oeste"
+  ~code_region , ~name_region   ,
+             1 , "Centro"       ,
+             2 , "Leste I"      ,
+             3 , "Centro-Sul"   ,
+             4 , "Centro-Oeste" ,
+             5 , "Norte II"     ,
+             6 , "Norte I"      ,
+             7 , "Leste II"     ,
+             8 , "Sul"          ,
+             9 , "Oeste"
 )
 
 # Join regions with codes and simplify the name of each region

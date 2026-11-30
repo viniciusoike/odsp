@@ -21,7 +21,10 @@ test_that("download_od_microdata validates the year", {
 })
 
 test_that("od_microdata_levels lists the four levels", {
-  expect_setequal(od_microdata_levels(), c("person", "household", "family", "trip"))
+  expect_setequal(
+    od_microdata_levels(),
+    c("person", "household", "family", "trip")
+  )
 })
 
 test_that("od_survey_design validates required columns", {

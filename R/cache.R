@@ -55,10 +55,22 @@ od_cache_url <- function(file) {
 # with data-raw/manifest.R after rebuilding the cached/ artifacts.
 od_data_manifest <- function() {
   list(
-    "geo_pod.rds"        = list(md5 = "1e812b17be1b138e0054eba3556d6d28", bytes = 2906638L),
-    "tbl_pod.csv.gz"     = list(md5 = "c7553a8cf7c53214561f6ee0f73b8605", bytes = 274312L),
-    "geo_pod_travel.rds" = list(md5 = "c6f416a0325b42d09dc1fd094650608c", bytes = 4949596L),
-    "tbl_pod_travel.rds" = list(md5 = "ac74a35a988ac937b334072fa3cd4789", bytes = 647802L)
+    "geo_pod.rds" = list(
+      md5 = "1e812b17be1b138e0054eba3556d6d28",
+      bytes = 2906638L
+    ),
+    "tbl_pod.csv.gz" = list(
+      md5 = "c7553a8cf7c53214561f6ee0f73b8605",
+      bytes = 274312L
+    ),
+    "geo_pod_travel.rds" = list(
+      md5 = "c6f416a0325b42d09dc1fd094650608c",
+      bytes = 4949596L
+    ),
+    "tbl_pod_travel.rds" = list(
+      md5 = "ac74a35a988ac937b334072fa3cd4789",
+      bytes = 647802L
+    )
   )
 }
 
@@ -120,9 +132,14 @@ od_cache_fetch <- function(file, refresh = FALSE, quiet = FALSE) {
   )
 
   if (!ok || !file.exists(dest)) {
-    if (file.exists(dest)) unlink(dest)
+    if (file.exists(dest)) {
+      unlink(dest)
+    }
     stop(
-      "Failed to download '", file, "' from ", url,
+      "Failed to download '",
+      file,
+      "' from ",
+      url,
       ".\nCheck your internet connection or set `options(odsp.data_url = ...)`.",
       call. = FALSE
     )

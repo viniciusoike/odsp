@@ -14,7 +14,12 @@ test_that("the data manifest lists every hosted table asset", {
   m <- od_data_manifest()
   expect_setequal(
     names(m),
-    c("geo_pod.rds", "tbl_pod.csv.gz", "geo_pod_travel.rds", "tbl_pod_travel.rds")
+    c(
+      "geo_pod.rds",
+      "tbl_pod.csv.gz",
+      "geo_pod_travel.rds",
+      "tbl_pod_travel.rds"
+    )
   )
   for (spec in m) {
     expect_match(spec$md5, "^[0-9a-f]{32}$")
