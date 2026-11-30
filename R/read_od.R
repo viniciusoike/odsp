@@ -46,16 +46,24 @@ check_od_year <- function(year, call = rlang::caller_env()) {
 #' recorded in [od_dictionary]. For the original, unaggregated survey tables use
 #' the microdata via [read_od_microdata()].
 #'
-#' Both survey years share the same columns. Shares (`share_*`) are
-#' percentages. A few differences remain between years:
+#' Both survey years share the same columns, and shares (`share_*`) are
+#' percentages in both. Some values are not comparable across years:
 #'
-#' * 2017 income is adjusted by an IPC-FIPE factor of 1.1609; 2023 income is
-#'   in nominal reais of October 2023.
+#' * Age shares (`share_young`, `share_adult`, `share_elder`): in 2017 they are
+#'   each zone's share of the whole region's population in that age group, so
+#'   they sum to 100 over all zones; in 2023 they are within-zone shares. This
+#'   is a known 2017 bug. The age totals (`total_young`, ...) are comparable.
+#' * Income has different price bases: 2017 income is the survey value
+#'   multiplied by an IPC-FIPE factor of 1.1609; 2023 income is in nominal
+#'   reais of October 2023.
 #' * Zones that Metrô did not survey (parks, airports, campuses, and other
 #'   low-density zones) have `0` households, population, and income in 2017 and
 #'   `NA` in 2023.
 #' * 2017 has 517 zones and 2023 has 527, so zone codes do not match across
 #'   years.
+#'
+#' The 2023 table is built from Metrô's revised site tables of 19 February
+#' 2025.
 #'
 #' @param year Survey year. See [od_available_years()] for supported values.
 #' @param geo If `TRUE`, returns an `sf` object joined to the OD zone geometry.
@@ -219,9 +227,14 @@ list_od_tables <- function() {
 #' Read POD spatial boundaries
 #'
 #' Returns the Origin-Destination survey boundaries as `sf` objects: OD zones,
-#' districts, or municipalities. The boundaries of each survey year are bundled
-#' with the package: [zones], [districts], and [cities] for 2017, and
-#' [zones_2023], [districts_2023], and [cities_2023] for 2023.
+#' districts, or municipalities. The 2017 boundaries are bundled with the
+#' package as [zones], [districts], and [cities]. The 2023 boundaries are
+#' downloaded on first use from the `data-2023` release and cached on disk
+#' (see [od_cache_dir()]).
+#'
+#' The 2023 boundaries have the columns of the 2017 ones. Zone codes are not
+#' comparable across years: Metrô redrew the zones for 2023 (527 zones,
+#' against 517 in 2017).
 #'
 #' @param year Survey year. See [od_available_years()] for supported values.
 #'
@@ -236,19 +249,19 @@ list_od_tables <- function() {
 #' }
 read_od_zones <- function(year = 2017) {
   year <- check_od_year(year)
-  sf::st_as_sf(if (year == 2017L) zones else zones_2023)
+  read_od_boundaries("zones", year)
 }
 
 #' @rdname read_od_zones
 #' @export
 read_od_districts <- function(year = 2017) {
   year <- check_od_year(year)
-  sf::st_as_sf(if (year == 2017L) districts else districts_2023)
+  read_od_boundaries("districts", year)
 }
 
 #' @rdname read_od_zones
 #' @export
 read_od_municipalities <- function(year = 2017) {
   year <- check_od_year(year)
-  sf::st_as_sf(if (year == 2017L) cities else cities_2023)
+  read_od_boundaries("municipalities", year)
 }

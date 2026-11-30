@@ -5,7 +5,8 @@
 # sources by the build pipeline in the odsp-data repo, not by this package.
 
 # Hosted assets for each survey year. File names are unique across years, so
-# the years never share a cache file. 2023 has no travel tables yet.
+# the years never share a cache file. 2023 has no travel tables yet. The 2017
+# boundaries are bundled with the package; the 2023 ones are hosted.
 od_assets <- function(year) {
   switch(
     as.character(year),
@@ -17,9 +18,27 @@ od_assets <- function(year) {
     ),
     `2023` = list(
       table = "tbl_pod_2023.csv.gz",
-      geo = "geo_pod_2023.rds"
+      geo = "geo_pod_2023.rds",
+      zones = "zones_2023.rds",
+      districts = "districts_2023.rds",
+      municipalities = "cities_2023.rds"
     )
   )
+}
+
+# Boundaries: bundled for 2017, downloaded and cached for later years.
+read_od_boundaries <- function(layer, year) {
+  if (year == 2017L) {
+    bundled <- switch(
+      layer,
+      zones = zones,
+      districts = districts,
+      municipalities = cities
+    )
+    return(sf::st_as_sf(bundled))
+  }
+  file <- od_assets(year)[[layer]]
+  readr::read_rds(od_cache_fetch(file, year))
 }
 
 # Abort when a year has zone tables but no travel tables.

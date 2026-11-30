@@ -17,8 +17,8 @@ Every year's files have their own names, so one cache holds all survey years.
 }
 \section{Data source}{
 
-The zone and travel tables are downloaded from the GitHub Release of the
-matching survey year on the
+The zone and travel tables, and the 2023 boundaries, are downloaded from the
+GitHub Release of the matching survey year on the
 \href{https://github.com/viniciusoike/odsp-data}{odsp-data} repository: tag
 \code{data-2017} for 2017, \code{data-2023} for 2023.
 

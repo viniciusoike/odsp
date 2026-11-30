@@ -62,7 +62,13 @@ test_that("the data manifest lists every hosted table asset by year", {
   )
   expect_setequal(
     names(m[["2023"]]),
-    c("geo_pod_2023.rds", "tbl_pod_2023.csv.gz")
+    c(
+      "geo_pod_2023.rds",
+      "tbl_pod_2023.csv.gz",
+      "zones_2023.rds",
+      "districts_2023.rds",
+      "cities_2023.rds"
+    )
   )
   for (spec in unlist(m, recursive = FALSE)) {
     expect_match(spec$md5, "^[0-9a-f]{32}$")
@@ -121,4 +127,59 @@ test_that("od_cache_clear removes cached files", {
   removed <- od_cache_clear()
   expect_equal(removed, 2)
   expect_length(od_cache_list(), 0)
+})
+
+test_that("a cached file that fails the manifest is downloaded again", {
+  source_dir <- local_od_data_source()
+  read_od_table(year = 2023)
+  cached <- file.path(od_cache_dir(), "tbl_pod_2023.csv.gz")
+  writeLines("stale or truncated", cached)
+
+  expect_message(pod <- read_od_table(year = 2023), "Downloading")
+  expect_equal(pod$pop, c(1, 2, 3) * 2023)
+  expect_identical(
+    unname(tools::md5sum(cached)),
+    unname(tools::md5sum(file.path(source_dir, "tbl_pod_2023.csv.gz")))
+  )
+})
+
+test_that("a cached file that passes the manifest is not downloaded again", {
+  local_od_data_source()
+  read_od_table(year = 2023)
+  local_no_download()
+  expect_no_message(read_od_table(year = 2023))
+})
+
+test_that("a local data source with spaces in its path works", {
+  source_dir <- local_od_data_source()
+  expect_match(source_dir, " ")
+  expect_match(od_cache_url("x.rds", 2023), "^file://.*%20")
+  expect_equal(read_od_table(year = 2017)$pop, c(1, 2, 3) * 2017)
+})
+
+test_that("a local data source that does not exist fails clearly", {
+  missing <- file.path(withr::local_tempdir(), "no such folder")
+  withr::local_options(
+    odsp.data_url = missing,
+    odsp.cache_dir = withr::local_tempdir()
+  )
+  local_no_download()
+  expect_error(
+    read_od_table(year = 2023),
+    "directory not found",
+    class = "odsp_source_error"
+  )
+})
+
+test_that("ODSP_DATA_URL accepts a {year} placeholder", {
+  withr::local_options(odsp.data_url = NULL)
+  withr::local_envvar(ODSP_DATA_URL = "https://example.com/data-{year}")
+  expect_identical(
+    od_cache_url("foo.csv", 2017),
+    "https://example.com/data-2017/foo.csv"
+  )
+  expect_identical(
+    od_cache_url("foo.csv", 2023),
+    "https://example.com/data-2023/foo.csv"
+  )
 })

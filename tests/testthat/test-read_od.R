@@ -10,6 +10,14 @@ test_that("year validation rejects unavailable years", {
   expect_error(read_od_table(year = 1999), "must be one of")
 })
 
+test_that("the bad-year error names the available years and the input", {
+  err <- expect_error(read_od_table(year = 1999))
+  msg <- conditionMessage(err)
+  expect_match(msg, "`year` must be one of 2017 or 2023", fixed = TRUE)
+  expect_match(msg, "You supplied 1999", fixed = TRUE)
+  expect_error(read_od_zones(c(2017, 2023)), "must be one of")
+})
+
 test_that("spatial readers return the bundled sf boundaries", {
   skip_if_not_installed("sf")
   zones <- read_od_zones()

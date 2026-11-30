@@ -28,4 +28,10 @@ A dictionary for the variables returned by \code{\link[=read_od_table]{read_od_t
 are \emph{derived} aggregations built on top of the original Metro-SP tables, so
 this dictionary is the canonical record of those editorial definitions.
 }
+\details{
+Income variables (\code{income_avg}, \code{income_pc}, \code{income_med}) have different
+price bases by year: 2017 values are multiplied by an IPC-FIPE factor of
+1.1609, and 2023 values are nominal reais of October 2023. See
+\code{\link[=read_od_table]{read_od_table()}} for the other differences between years.
+}
 \keyword{datasets}

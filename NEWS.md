@@ -3,15 +3,19 @@
 * Added the 2023 survey wave. `read_od_table(year = 2023)` and
   `download_od_table(year = 2023)` serve the 2023 zone table, with the same
   columns as 2017.
-* Added the 2023 boundaries as `zones_2023`, `districts_2023`, and
-  `cities_2023`, returned by `read_od_zones()`, `read_od_districts()`, and
-  `read_od_municipalities()` with `year = 2023`.
+* `read_od_zones()`, `read_od_districts()`, and `read_od_municipalities()`
+  serve the 2023 boundaries with `year = 2023`. They are downloaded from the
+  `data-2023` release and cached; the 2017 boundaries stay bundled.
+* The 2023 zone table is built from Metrô's revised site tables of 19 February
+  2025.
 * `read_od_travel_table()`, `download_od_travel_table()`, and
   `download_od_microdata()` now error clearly for 2023, which has no travel
   tables or microdata in odsp yet.
 * Each survey year now downloads from its own odsp-data release
   (`data-2017`, `data-2023`). `odsp.data_url` accepts a local directory and a
-  `{year}` placeholder.
+  `{year}` placeholder; a local directory that does not exist fails with a
+  clear error.
+* A cached file that no longer matches its checksum is downloaded again.
 * Year errors now use cli.
 
 # odsp 0.0.1

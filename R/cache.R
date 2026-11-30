@@ -12,8 +12,8 @@
 #' Every year's files have their own names, so one cache holds all survey years.
 #'
 #' @section Data source:
-#' The zone and travel tables are downloaded from the GitHub Release of the
-#' matching survey year on the
+#' The zone and travel tables, and the 2023 boundaries, are downloaded from the
+#' GitHub Release of the matching survey year on the
 #' [odsp-data](https://github.com/viniciusoike/odsp-data) repository: tag
 #' `data-2017` for 2017, `data-2023` for 2023.
 #'
@@ -63,13 +63,26 @@ od_data_source <- function(year) {
   }
 
   source <- gsub("{year}", year, override, fixed = TRUE)
-  if (dir.exists(source)) {
-    # download.file() reads local files through a file:// URL.
-    path <- normalizePath(source, winslash = "/")
-    prefix <- if (.Platform$OS.type == "windows") "file:///" else "file://"
-    source <- paste0(prefix, path)
+  if (grepl("^[A-Za-z][A-Za-z0-9+.-]*://", source)) {
+    return(source)
   }
-  source
+
+  # Anything without a URL scheme is a local directory.
+  if (!dir.exists(source)) {
+    cli::cli_abort(
+      c(
+        "Data directory not found: {.file {source}}.",
+        "i" = "Set {.code options(odsp.data_url = ...)} or {.envvar ODSP_DATA_URL} to an existing directory or a URL."
+      ),
+      class = "odsp_source_error",
+      call = NULL
+    )
+  }
+  # download.file() reads local files through a file:// URL, with spaces and
+  # other unsafe characters percent-encoded.
+  path <- normalizePath(source, winslash = "/")
+  prefix <- if (.Platform$OS.type == "windows") "file:///" else "file://"
+  paste0(prefix, utils::URLencode(path))
 }
 
 od_cache_url <- function(file, year) {
@@ -104,28 +117,47 @@ od_data_manifest <- function() {
     ),
     `2023` = list(
       "geo_pod_2023.rds" = list(
-        md5 = "f5383fe75506f370e04c1a58e2897661",
-        bytes = 3324681L
+        md5 = "a1c7b9e685062b7117ab75bb2b781adb",
+        bytes = 3162198L
       ),
       "tbl_pod_2023.csv.gz" = list(
-        md5 = "8f10e9d9502c18ec313a37d73beb11f1",
-        bytes = 260326L
+        md5 = "ce1587777ceba74462a0ab2af896936f",
+        bytes = 257652L
+      ),
+      "zones_2023.rds" = list(
+        md5 = "71fc7da9feabe2e8938d7fd89d225ce5",
+        bytes = 1532556L
+      ),
+      "districts_2023.rds" = list(
+        md5 = "56d6bdb9e62da90abd9487567c6bed8e",
+        bytes = 812328L
+      ),
+      "cities_2023.rds" = list(
+        md5 = "f376990e68710839b43ac1fb1e80884f",
+        bytes = 514568L
       )
     )
   )
+}
+
+# Does a local file match the manifest for its year? Files not listed match.
+od_file_matches <- function(path, file, year) {
+  spec <- od_data_manifest()[[as.character(year)]][[file]]
+  if (is.null(spec)) {
+    return(TRUE)
+  }
+  isTRUE(file.info(path)$size == spec$bytes) &&
+    isTRUE(unname(tools::md5sum(path)) == spec$md5)
 }
 
 # Verify a file against the manifest for its year. A no-op for files not
 # listed. Aborts with a classed condition so od_cache_fetch() can clean up and
 # tests can assert on it.
 od_verify_file <- function(path, file, year) {
-  spec <- od_data_manifest()[[as.character(year)]][[file]]
-  if (is.null(spec)) {
-    return(invisible(path))
-  }
-  bytes <- file.info(path)$size
-  md5 <- unname(tools::md5sum(path))
-  if (!isTRUE(bytes == spec$bytes) || !isTRUE(md5 == spec$md5)) {
+  if (!od_file_matches(path, file, year)) {
+    spec <- od_data_manifest()[[as.character(year)]][[file]]
+    bytes <- file.info(path)$size
+    md5 <- unname(tools::md5sum(path))
     rlang::abort(
       c(
         sprintf("Downloaded '%s' failed its integrity check.", file),
@@ -143,7 +175,8 @@ od_verify_file <- function(path, file, year) {
 #'
 #' Downloads `file` from the configured data source on first use and returns the
 #' path to the locally cached copy. Subsequent calls reuse the cache unless
-#' `refresh = TRUE`.
+#' `refresh = TRUE` or the cached copy no longer matches the manifest, in which
+#' case it is downloaded again.
 #'
 #' @param file Name of the file to fetch (e.g. `"tbl_pod.csv.gz"`).
 #' @param year Survey year the file belongs to; selects the data source and
@@ -158,7 +191,14 @@ od_cache_fetch <- function(file, year, refresh = FALSE, quiet = FALSE) {
   dest <- file.path(od_cache_dir(), file)
 
   if (!refresh && file.exists(dest)) {
-    return(dest)
+    if (od_file_matches(dest, file, year)) {
+      return(dest)
+    }
+    if (!quiet) {
+      cli::cli_inform(
+        "Cached {.file {file}} does not match its checksum; downloading it again."
+      )
+    }
   }
 
   url <- od_cache_url(file, year)
@@ -166,9 +206,15 @@ od_cache_fetch <- function(file, year, refresh = FALSE, quiet = FALSE) {
     message("Downloading ", file, " from ", url)
   }
 
+  # The libcurl method decodes percent-encoded file:// URLs; the internal
+  # method, the default for file://, does not.
+  download_args <- list(url, destfile = dest, mode = "wb", quiet = quiet)
+  if (startsWith(url, "file://")) {
+    download_args$method <- "libcurl"
+  }
   ok <- tryCatch(
     {
-      utils::download.file(url, destfile = dest, mode = "wb", quiet = quiet)
+      do.call(utils::download.file, download_args)
       TRUE
     },
     error = function(e) FALSE
