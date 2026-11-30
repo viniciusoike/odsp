@@ -34,6 +34,18 @@ Metro-SP categories are collapsed into editorial groupings (e.g. age into
 young/adult/elder, jobs into broad sectors). The exact definitions are
 recorded in \link{od_dictionary}. For the original, unaggregated survey tables use
 the microdata via \code{\link[=read_od_microdata]{read_od_microdata()}}.
+
+Both survey years share the same columns. Shares (\verb{share_*}) are
+percentages. A few differences remain between years:
+\itemize{
+\item 2017 income is adjusted by an IPC-FIPE factor of 1.1609; 2023 income is
+in nominal reais of October 2023.
+\item Zones that Metrô did not survey (parks, airports, campuses, and other
+low-density zones) have \code{0} households, population, and income in 2017 and
+\code{NA} in 2023.
+\item 2017 has 517 zones and 2023 has 527, so zone codes do not match across
+years.
+}
 }
 \examples{
 \dontrun{

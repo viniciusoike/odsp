@@ -1,7 +1,3 @@
-test_that("od_available_years returns supported years", {
-  expect_identical(od_available_years(), 2017L)
-})
-
 test_that("list_od_tables describes zone and travel tables", {
   tab <- list_od_tables()
   expect_s3_class(tab, "tbl_df")
@@ -31,7 +27,7 @@ test_that("download_od_table validates the year", {
 test_that("the table downloaders fetch the right assets and pass refresh", {
   calls <- list()
   testthat::local_mocked_bindings(
-    od_cache_fetch = function(file, refresh = FALSE, quiet = FALSE) {
+    od_cache_fetch = function(file, year, refresh = FALSE, quiet = FALSE) {
       calls[[length(calls) + 1L]] <<- list(file = file, refresh = refresh)
       file.path(tempdir(), file)
     }

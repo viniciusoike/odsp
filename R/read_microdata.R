@@ -69,6 +69,15 @@ od_microdata_url <- function(year) {
 download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   check_od_year(year)
   spec <- od_microdata_manifest()[[as.character(year)]]
+  if (is.null(spec)) {
+    cli::cli_abort(
+      c(
+        "{year} microdata is not available in odsp yet.",
+        "i" = "Pass a downloaded {.file .sav} file to {.fn read_od_microdata} with {.arg path}."
+      ),
+      class = "odsp_unavailable_error"
+    )
+  }
   url <- od_microdata_url(year)
   sav_name <- basename(spec$sav)
   dest <- file.path(od_cache_dir(), sav_name)

@@ -70,3 +70,31 @@
 #' }
 #' @source <https://www.metro.sp.gov.br/pesquisa-od/>
 "od_dictionary"
+
+#' POD 2023 boundaries
+#'
+#' Spatial `sf` objects with the boundaries of the 2023 Origin-Destination
+#' survey: 527 OD zones, 134 districts, and 39 municipalities. The columns match
+#' the 2017 [zones], [districts], and [cities] datasets. Use
+#' [read_od_zones()], [read_od_districts()], or [read_od_municipalities()] with
+#' `year = 2023`.
+#'
+#' Zone codes are not comparable with 2017: Metrô redrew the zones for 2023.
+#' The São Paulo region code of the `Oeste` districts is `9` in 2023 and `NA`
+#' in 2017.
+#'
+#' @format `zones_2023`: an `sf` data frame with 527 rows and the columns of
+#'   [zones].
+#' @format `districts_2023`: an `sf` data frame with 134 rows and the columns
+#'   of [districts].
+#' @format `cities_2023`: an `sf` data frame with 39 rows and the columns of
+#'   [cities].
+#' @source <https://www.metro.sp.gov.br/pesquisa-od/>
+#' @name boundaries_2023
+"zones_2023"
+
+#' @rdname boundaries_2023
+"districts_2023"
+
+#' @rdname boundaries_2023
+"cities_2023"

@@ -28,6 +28,10 @@ the original, unaggregated data, use the microdata.
 Tabular data is downloaded on first use and cached on disk (see
 `od_cache_dir()`), so later calls are offline and fast.
 
+Two survey years are available, 2017 and 2023. The 2023 wave has zone tables
+and boundaries with the same columns as 2017; its travel tables are not
+available yet.
+
 ## Installation
 
 You can install odsp from R-universe:
@@ -55,6 +59,7 @@ od_available_years()
 # Aggregated zone-level tables (downloaded + cached on first use)
 pod <- read_od_table()
 pod_sf <- read_od_table(geo = TRUE)   # joined to zone geometry
+pod_2023 <- read_od_table(year = 2023)
 
 # Travel tables (trip motive, mode, origin-destination, time)
 travel <- read_od_travel_table()
@@ -62,6 +67,7 @@ travel <- read_od_travel_table()
 # Spatial boundaries
 zones <- read_od_zones()
 districts <- read_od_districts()
+zones_2023 <- read_od_zones(2023)
 
 # Variable dictionary for the aggregated tables
 od_dictionary
@@ -78,3 +84,9 @@ The survey is published by Metrô-SP at
 <https://www.metro.sp.gov.br/pesquisa-od/>. `odsp` redistributes the curated
 aggregated tables and boundaries, but **not** the raw microdata — download that
 yourself and pass the file path to `read_od_microdata()`.
+
+The tables come from the `data-2017` and `data-2023` releases of
+[odsp-data](https://github.com/viniciusoike/odsp-data). To read them from
+another location, such as a local odsp-data checkout, set
+`options(odsp.data_url = "path/or/url")`; `?od_cache_dir` describes the
+option.

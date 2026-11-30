@@ -13,7 +13,29 @@ A length-one character path. The directory is created if needed.
 Returns the path to the directory used to cache downloaded POD data. The
 location follows R's standard per-user cache convention and can be overridden
 with the \code{odsp.cache_dir} option or the \code{ODSP_CACHE_DIR} environment variable.
+Every year's files have their own names, so one cache holds all survey years.
 }
+\section{Data source}{
+
+The zone and travel tables are downloaded from the GitHub Release of the
+matching survey year on the
+\href{https://github.com/viniciusoike/odsp-data}{odsp-data} repository: tag
+\code{data-2017} for 2017, \code{data-2023} for 2023.
+
+Set the \code{odsp.data_url} option, or the \code{ODSP_DATA_URL} environment variable,
+to download from somewhere else. The value is either a URL or a local
+directory that holds the files of every year, such as the \verb{data/} folder of
+an odsp-data checkout. A \code{{year}} placeholder is replaced by the survey year,
+which matches a host with one folder per year:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{options(odsp.data_url = "~/GitHub/odsp-data/data")
+options(odsp.data_url = "https://example.com/odsp/data-\{year\}")
+}\if{html}{\out{</div>}}
+
+Downloads are checked against the md5 and size that odsp records for each
+file, so a mirror must serve the same files.
+}
+
 \examples{
 \dontrun{
 od_cache_dir()

@@ -15,19 +15,19 @@
 #' @examples
 #' od_available_years()
 od_available_years <- function() {
-  2017L
+  c(2017L, 2023L)
 }
 
 # Validate a requested year against what the package currently ships.
-check_od_year <- function(year) {
+check_od_year <- function(year, call = rlang::caller_env()) {
   years <- od_available_years()
   if (length(year) != 1L || !year %in% years) {
-    stop(
-      sprintf(
-        "`year` must be one of: %s. Only these POD years are available so far.",
-        paste(years, collapse = ", ")
+    cli::cli_abort(
+      c(
+        "`year` must be one of {.or {years}}.",
+        "x" = "You supplied {.val {year}}."
       ),
-      call. = FALSE
+      call = call
     )
   }
   invisible(as.integer(year))
@@ -45,6 +45,17 @@ check_od_year <- function(year) {
 #' young/adult/elder, jobs into broad sectors). The exact definitions are
 #' recorded in [od_dictionary]. For the original, unaggregated survey tables use
 #' the microdata via [read_od_microdata()].
+#'
+#' Both survey years share the same columns. Shares (`share_*`) are
+#' percentages. A few differences remain between years:
+#'
+#' * 2017 income is adjusted by an IPC-FIPE factor of 1.1609; 2023 income is
+#'   in nominal reais of October 2023.
+#' * Zones that Metrô did not survey (parks, airports, campuses, and other
+#'   low-density zones) have `0` households, population, and income in 2017 and
+#'   `NA` in 2023.
+#' * 2017 has 517 zones and 2023 has 527, so zone codes do not match across
+#'   years.
 #'
 #' @param year Survey year. See [od_available_years()] for supported values.
 #' @param geo If `TRUE`, returns an `sf` object joined to the OD zone geometry.
@@ -75,13 +86,14 @@ read_od_table <- function(
       "`tables` does not apply to `read_od_table()`; the full cached zone table is returned."
     )
   }
-  read_cached_pod_tables(geo = geo, refresh = refresh)
+  read_cached_pod_tables(year, geo = geo, refresh = refresh)
 }
 
 #' Read the São Paulo Origin-Destination travel tables
 #'
 #' Imports the travel-level POD tables: trip motive, transport mode,
-#' origin-destination flows, and travel time.
+#' origin-destination flows, and travel time. Travel tables are available for
+#' 2017 only; 2023 raises an error.
 #'
 #' @inheritParams read_od_table
 #'
@@ -101,7 +113,13 @@ read_od_travel_table <- function(
   refresh = FALSE
 ) {
   check_od_year(year)
-  read_cached_pod_travel_tables(geo = geo, tables = tables, refresh = refresh)
+  check_od_travel_year(year)
+  read_cached_pod_travel_tables(
+    year,
+    geo = geo,
+    tables = tables,
+    refresh = refresh
+  )
 }
 
 #' Pre-download the POD aggregated tables
@@ -113,7 +131,8 @@ read_od_travel_table <- function(
 #' [download_od_microdata()] for scripted, offline, or air-gapped workflows.
 #'
 #' `download_od_table()` fetches both the plain and geometry-joined zone tables;
-#' `download_od_travel_table()` does the same for the travel tables.
+#' `download_od_travel_table()` does the same for the travel tables, which are
+#' available for 2017 only.
 #'
 #' @param year Survey year. See [od_available_years()] for supported values.
 #' @param refresh If `TRUE`, re-download even when a cached copy exists.
@@ -129,8 +148,10 @@ read_od_travel_table <- function(
 #' }
 download_od_table <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   check_od_year(year)
+  assets <- od_assets(year)
   od_prefetch(
-    c("tbl_pod.csv.gz", "geo_pod.rds"),
+    c(assets$table, assets$geo),
+    year,
     refresh = refresh,
     quiet = quiet
   )
@@ -144,18 +165,21 @@ download_od_travel_table <- function(
   quiet = FALSE
 ) {
   check_od_year(year)
+  check_od_travel_year(year)
+  assets <- od_assets(year)
   od_prefetch(
-    c("tbl_pod_travel.rds", "geo_pod_travel.rds"),
+    c(assets$travel, assets$geo_travel),
+    year,
     refresh = refresh,
     quiet = quiet
   )
 }
 
 # Fetch a set of cached assets, returning their local paths invisibly.
-od_prefetch <- function(files, refresh = FALSE, quiet = FALSE) {
+od_prefetch <- function(files, year, refresh = FALSE, quiet = FALSE) {
   paths <- vapply(
     files,
-    function(f) od_cache_fetch(f, refresh = refresh, quiet = quiet),
+    function(f) od_cache_fetch(f, year, refresh = refresh, quiet = quiet),
     character(1)
   )
   invisible(unname(paths))
@@ -195,8 +219,9 @@ list_od_tables <- function() {
 #' Read POD spatial boundaries
 #'
 #' Returns the Origin-Destination survey boundaries as `sf` objects: OD zones,
-#' districts, or municipalities. These are bundled with the package; the `year`
-#' argument is accepted for forward compatibility as more survey waves are added.
+#' districts, or municipalities. The boundaries of each survey year are bundled
+#' with the package: [zones], [districts], and [cities] for 2017, and
+#' [zones_2023], [districts_2023], and [cities_2023] for 2023.
 #'
 #' @param year Survey year. See [od_available_years()] for supported values.
 #'
@@ -206,23 +231,24 @@ list_od_tables <- function() {
 #' @examples
 #' \dontrun{
 #' zones <- read_od_zones()
+#' zones_2023 <- read_od_zones(2023)
 #' plot(sf::st_geometry(zones))
 #' }
 read_od_zones <- function(year = 2017) {
-  check_od_year(year)
-  sf::st_as_sf(zones)
+  year <- check_od_year(year)
+  sf::st_as_sf(if (year == 2017L) zones else zones_2023)
 }
 
 #' @rdname read_od_zones
 #' @export
 read_od_districts <- function(year = 2017) {
-  check_od_year(year)
-  sf::st_as_sf(districts)
+  year <- check_od_year(year)
+  sf::st_as_sf(if (year == 2017L) districts else districts_2023)
 }
 
 #' @rdname read_od_zones
 #' @export
 read_od_municipalities <- function(year = 2017) {
-  check_od_year(year)
-  sf::st_as_sf(cities)
+  year <- check_od_year(year)
+  sf::st_as_sf(if (year == 2017L) cities else cities_2023)
 }

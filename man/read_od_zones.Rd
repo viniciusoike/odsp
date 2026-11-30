@@ -20,12 +20,14 @@ An \code{sf} object.
 }
 \description{
 Returns the Origin-Destination survey boundaries as \code{sf} objects: OD zones,
-districts, or municipalities. These are bundled with the package; the \code{year}
-argument is accepted for forward compatibility as more survey waves are added.
+districts, or municipalities. The boundaries of each survey year are bundled
+with the package: \link{zones}, \link{districts}, and \link{cities} for 2017, and
+\link{zones_2023}, \link{districts_2023}, and \link{cities_2023} for 2023.
 }
 \examples{
 \dontrun{
 zones <- read_od_zones()
+zones_2023 <- read_od_zones(2023)
 plot(sf::st_geometry(zones))
 }
 }

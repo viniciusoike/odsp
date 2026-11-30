@@ -28,9 +28,8 @@ The package exposes the survey through three layers:
 library(odsp)
 ```
 
-Every reader takes a `year` argument. Only 2017 is currently supported, but the
-argument is part of the stable API so adding future waves will not break
-existing code.
+Every reader takes a `year` argument. The 2017 and 2023 waves are available;
+2023 has zone tables and boundaries, but no travel tables yet.
 
 ```{r years}
 od_available_years()
@@ -143,7 +142,7 @@ od_cache_clear()  # remove everything
 
 # Override the cache location or data source without touching code:
 options(odsp.cache_dir = "~/my-od-cache")
-options(odsp.data_url = "https://example.com/my-mirror")
+options(odsp.data_url = "https://example.com/my-mirror/data-{year}")
 ```
 
 ## Citing the survey

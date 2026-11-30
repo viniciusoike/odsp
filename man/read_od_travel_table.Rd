@@ -24,7 +24,8 @@ A named \code{list} of \link[tibble:tibble]{tibble}s (or \code{sf} objects when
 }
 \description{
 Imports the travel-level POD tables: trip motive, transport mode,
-origin-destination flows, and travel time.
+origin-destination flows, and travel time. Travel tables are available for
+2017 only; 2023 raises an error.
 }
 \examples{
 \dontrun{

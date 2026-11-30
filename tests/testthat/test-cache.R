@@ -5,15 +5,54 @@ test_that("od_cache_dir respects the odsp.cache_dir option", {
   expect_true(dir.exists(tmp))
 })
 
-test_that("the data source URL is configurable", {
-  withr::local_options(odsp.data_url = "https://example.com/data")
-  expect_identical(od_cache_url("foo.csv"), "https://example.com/data/foo.csv")
+test_that("each year downloads from its own release by default", {
+  withr::local_options(odsp.data_url = NULL)
+  withr::local_envvar(ODSP_DATA_URL = NA)
+  base <- "https://github.com/viniciusoike/odsp-data/releases/download"
+  expect_identical(
+    od_cache_url("tbl_pod.csv.gz", 2017),
+    paste0(base, "/data-2017/tbl_pod.csv.gz")
+  )
+  expect_identical(
+    od_cache_url("tbl_pod_2023.csv.gz", 2023),
+    paste0(base, "/data-2023/tbl_pod_2023.csv.gz")
+  )
 })
 
-test_that("the data manifest lists every hosted table asset", {
+test_that("the data source URL is configurable", {
+  withr::local_options(odsp.data_url = "https://example.com/data")
+  expect_identical(
+    od_cache_url("foo.csv", 2017),
+    "https://example.com/data/foo.csv"
+  )
+  expect_identical(
+    od_cache_url("foo.csv", 2023),
+    "https://example.com/data/foo.csv"
+  )
+})
+
+test_that("a {year} placeholder in the data source selects the year", {
+  withr::local_options(odsp.data_url = "https://example.com/data-{year}")
+  expect_identical(
+    od_cache_url("foo.csv", 2023),
+    "https://example.com/data-2023/foo.csv"
+  )
+})
+
+test_that("the data source can be set with the ODSP_DATA_URL variable", {
+  withr::local_options(odsp.data_url = NULL)
+  withr::local_envvar(ODSP_DATA_URL = "https://example.com/env")
+  expect_identical(
+    od_cache_url("foo.csv", 2023),
+    "https://example.com/env/foo.csv"
+  )
+})
+
+test_that("the data manifest lists every hosted table asset by year", {
   m <- od_data_manifest()
+  expect_setequal(names(m), c("2017", "2023"))
   expect_setequal(
-    names(m),
+    names(m[["2017"]]),
     c(
       "geo_pod.rds",
       "tbl_pod.csv.gz",
@@ -21,7 +60,11 @@ test_that("the data manifest lists every hosted table asset", {
       "tbl_pod_travel.rds"
     )
   )
-  for (spec in m) {
+  expect_setequal(
+    names(m[["2023"]]),
+    c("geo_pod_2023.rds", "tbl_pod_2023.csv.gz")
+  )
+  for (spec in unlist(m, recursive = FALSE)) {
     expect_match(spec$md5, "^[0-9a-f]{32}$")
     expect_true(spec$bytes > 0)
   }
@@ -31,14 +74,18 @@ test_that("od_verify_file passes a matching file and skips unknown files", {
   tmp <- withr::local_tempfile()
   writeLines("x", tmp)
   # Not in the manifest: returns the path invisibly, no error.
-  expect_identical(od_verify_file(tmp, "not-a-manifest-file"), tmp)
+  expect_identical(od_verify_file(tmp, "not-a-manifest-file", 2017), tmp)
 })
 
 test_that("od_verify_file rejects a file that does not match the manifest", {
   tmp <- withr::local_tempfile(fileext = ".csv.gz")
   writeLines("corrupted", tmp)
   expect_error(
-    od_verify_file(tmp, "tbl_pod.csv.gz"),
+    od_verify_file(tmp, "tbl_pod.csv.gz", 2017),
+    class = "odsp_checksum_error"
+  )
+  expect_error(
+    od_verify_file(tmp, "tbl_pod_2023.csv.gz", 2023),
     class = "odsp_checksum_error"
   )
 })
@@ -58,7 +105,7 @@ test_that("od_cache_fetch aborts and cleans up on a checksum mismatch", {
   )
 
   expect_error(
-    od_cache_fetch("tbl_pod.csv.gz", quiet = TRUE),
+    od_cache_fetch("tbl_pod.csv.gz", 2017, quiet = TRUE),
     class = "odsp_checksum_error"
   )
   # The corrupt download must not be left in the cache.

@@ -1,0 +1,129 @@
+# Zone tables ------------------------------------------------------------------
+
+test_that("od_available_years includes 2023", {
+  expect_identical(od_available_years(), c(2017L, 2023L))
+})
+
+test_that("read_od_table serves the 2023 zone table", {
+  local_od_data_source()
+  pod <- read_od_table(year = 2023)
+  expect_s3_class(pod, "tbl_df")
+  expect_equal(pod$pop, c(1, 2, 3) * 2023)
+})
+
+test_that("read_od_table serves the 2023 zone geometry when geo = TRUE", {
+  local_od_data_source()
+  pod <- read_od_table(year = 2023, geo = TRUE)
+  expect_s3_class(pod, "sf")
+  expect_equal(pod$pop, c(1, 2, 3) * 2023)
+})
+
+test_that("cached years stay apart", {
+  local_od_data_source()
+  expect_equal(read_od_table(year = 2017)$pop, c(1, 2, 3) * 2017)
+  expect_equal(read_od_table(year = 2023)$pop, c(1, 2, 3) * 2023)
+  # Both are now cached; each year still returns its own table.
+  expect_equal(read_od_table(year = 2017)$pop, c(1, 2, 3) * 2017)
+  expect_equal(read_od_table(year = 2023, geo = TRUE)$pop, c(1, 2, 3) * 2023)
+  expect_length(od_cache_list(), 3)
+})
+
+test_that("download_od_table fetches the 2023 assets", {
+  local_od_data_source()
+  paths <- download_od_table(year = 2023, quiet = TRUE)
+  expect_setequal(basename(paths), c("tbl_pod_2023.csv.gz", "geo_pod_2023.rds"))
+  expect_true(all(file.exists(paths)))
+})
+
+test_that("a corrupted 2023 download fails its integrity check", {
+  source_dir <- local_od_data_source()
+  writeLines("corrupted", file.path(source_dir, "tbl_pod_2023.csv.gz"))
+  expect_error(
+    read_od_table(year = 2023),
+    class = "odsp_checksum_error"
+  )
+})
+
+# Travel tables ----------------------------------------------------------------
+
+test_that("2023 travel tables fail with a clear error", {
+  testthat::local_mocked_bindings(
+    download.file = function(...) stop("no download expected"),
+    .package = "utils"
+  )
+  expect_error(
+    read_od_travel_table(year = 2023),
+    "2023 travel tables are not available yet",
+    class = "odsp_unavailable_error"
+  )
+  expect_error(
+    download_od_travel_table(year = 2023),
+    "2023 travel tables are not available yet",
+    class = "odsp_unavailable_error"
+  )
+})
+
+# Boundaries -------------------------------------------------------------------
+
+test_that("boundary readers serve the 2023 survey boundaries", {
+  zones <- read_od_zones(2023)
+  expect_s3_class(zones, "sf")
+  expect_equal(nrow(zones), 527L)
+  expect_equal(nrow(read_od_districts(2023)), 134L)
+  expect_equal(nrow(read_od_municipalities(2023)), 39L)
+})
+
+test_that("2023 boundaries match the 2017 columns", {
+  expect_named(read_od_zones(2023), names(read_od_zones(2017)))
+  expect_named(read_od_districts(2023), names(read_od_districts(2017)))
+  expect_named(
+    read_od_municipalities(2023),
+    names(read_od_municipalities(2017))
+  )
+})
+
+test_that("each 2023 zone belongs to one district and municipality", {
+  zones <- sf::st_drop_geometry(read_od_zones(2023))
+  expect_false(anyNA(zones$code_district))
+  expect_true(all(zones$code_muni %in% read_od_municipalities(2023)$code_muni))
+  sp <- zones[zones$code_muni == 36, ]
+  expect_length(unique(sp$code_district), 96L)
+})
+
+# Microdata --------------------------------------------------------------------
+
+test_that("2023 microdata fails with a clear error", {
+  testthat::local_mocked_bindings(
+    download.file = function(...) stop("no download expected"),
+    .package = "utils"
+  )
+  expect_error(
+    download_od_microdata(2023),
+    "2023 microdata is not available",
+    class = "odsp_unavailable_error"
+  )
+})
+
+# Real artifacts ---------------------------------------------------------------
+# Set ODSP_DATA_DIR to a local odsp-data `data/` directory to check the real
+# 2023 files against the bundled manifest.
+
+test_that("the real 2023 artifacts pass the bundled manifest", {
+  data_dir <- Sys.getenv("ODSP_DATA_DIR")
+  skip_if(data_dir == "", "ODSP_DATA_DIR is not set")
+  withr::local_options(
+    odsp.data_url = data_dir,
+    odsp.cache_dir = withr::local_tempdir()
+  )
+  pod <- read_od_table(year = 2023)
+  expect_equal(nrow(pod), 527L)
+  expect_named(
+    pod,
+    names(vroom::vroom(
+      file.path(data_dir, "tbl_pod.csv.gz"),
+      show_col_types = FALSE,
+      n_max = 1
+    ))
+  )
+  expect_s3_class(read_od_table(year = 2023, geo = TRUE), "sf")
+})
