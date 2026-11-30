@@ -38,10 +38,12 @@ the microdata via \code{\link[=read_od_microdata]{read_od_microdata()}}.
 Both survey years share the same columns, and shares (\verb{share_*}) are
 percentages in both. Some values are not comparable across years:
 \itemize{
-\item Age shares (\code{share_young}, \code{share_adult}, \code{share_elder}): in 2017 they are
-each zone's share of the whole region's population in that age group, so
-they sum to 100 over all zones; in 2023 they are within-zone shares. This
-is a known 2017 bug. The age totals (\code{total_young}, ...) are comparable.
+\item Age shares (\code{share_young}, \code{share_adult}, \code{share_elder}): in 2017, each
+is the zone's population in that age group as a share of the whole
+region's population, so the three columns together sum to 100 over all
+zones (about 20.0, 65.5, and 14.5 individually). In 2023 they are
+within-zone shares that sum to 100 in each zone. This is a known 2017
+bug. The age totals (\code{total_young}, ...) are comparable.
 \item Income has different price bases: 2017 income is the survey value
 multiplied by an IPC-FIPE factor of 1.1609; 2023 income is in nominal
 reais of October 2023.

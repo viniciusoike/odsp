@@ -78,11 +78,20 @@ od_data_source <- function(year) {
       call = NULL
     )
   }
-  # download.file() reads local files through a file:// URL, with spaces and
-  # other unsafe characters percent-encoded.
+  # download.file() reads local files through a file:// URL. Encode each path
+  # segment, reserved characters such as "#" included; keep a Windows drive
+  # letter ("C:") as is.
   path <- normalizePath(source, winslash = "/")
+  segments <- strsplit(path, "/", fixed = TRUE)[[1]]
+  encode <- !grepl("^[A-Za-z]:$", segments)
+  segments[encode] <- vapply(
+    segments[encode],
+    utils::URLencode,
+    character(1),
+    reserved = TRUE
+  )
   prefix <- if (.Platform$OS.type == "windows") "file:///" else "file://"
-  paste0(prefix, utils::URLencode(path))
+  paste0(prefix, paste(segments, collapse = "/"))
 }
 
 od_cache_url <- function(file, year) {
@@ -117,12 +126,12 @@ od_data_manifest <- function() {
     ),
     `2023` = list(
       "geo_pod_2023.rds" = list(
-        md5 = "a1c7b9e685062b7117ab75bb2b781adb",
-        bytes = 3162198L
+        md5 = "d00f34102811bd533ff0e443ca49eaa9",
+        bytes = 3162089L
       ),
       "tbl_pod_2023.csv.gz" = list(
-        md5 = "ce1587777ceba74462a0ab2af896936f",
-        bytes = 257652L
+        md5 = "21981348677788645707b55dc5413202",
+        bytes = 257640L
       ),
       "zones_2023.rds" = list(
         md5 = "71fc7da9feabe2e8938d7fd89d225ce5",

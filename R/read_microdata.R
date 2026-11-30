@@ -159,7 +159,8 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
 #'   with ASCII-transliterated labels. Identifier, weight, income, quantity, age,
 #'   and zone columns are left numeric.
 #'
-#' @return A [tibble][tibble::tibble] of microdata, one row per trip record.
+#' @return A [tibble][tibble::tibble] of microdata, one row per trip record,
+#'   with lower-case column names in every survey year.
 #' @export
 #'
 #' @examples
@@ -182,6 +183,8 @@ read_od_microdata <- function(path = NULL, year = 2017, labelled = TRUE) {
   rlang::check_installed("haven", "to read the SPSS microdata.")
 
   pod <- haven::read_sav(path)
+  # The 2023 file mixes case (Fe_dom, Fe_fam, Fe_via, DATA); 2017 is lower case.
+  names(pod) <- tolower(names(pod))
 
   if (labelled) {
     rlang::check_installed(

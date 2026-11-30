@@ -3,7 +3,8 @@
 # temporary directory, points `odsp.data_url` at it, and swaps the integrity
 # manifest for one matching these files. Reads then go through the real
 # download, verification, and caching path without touching the network. The
-# directory name has a space, so every test also covers path encoding.
+# directory name has a space and a "#", so every test also covers path
+# encoding.
 
 fixture_zone_table <- function(year) {
   tibble::tibble(
@@ -45,7 +46,10 @@ write_fixture <- function(x, path) {
 }
 
 local_od_data_source <- function(env = parent.frame()) {
-  source_dir <- file.path(withr::local_tempdir(.local_envir = env), "od data")
+  source_dir <- file.path(
+    withr::local_tempdir(.local_envir = env),
+    "od data #1"
+  )
   dir.create(source_dir)
   cache_dir <- withr::local_tempdir(.local_envir = env)
 

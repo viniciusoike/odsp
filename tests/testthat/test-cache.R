@@ -150,11 +150,21 @@ test_that("a cached file that passes the manifest is not downloaded again", {
   expect_no_message(read_od_table(year = 2023))
 })
 
-test_that("a local data source with spaces in its path works", {
+test_that("a local data source with a space and # in its path works", {
   source_dir <- local_od_data_source()
-  expect_match(source_dir, " ")
-  expect_match(od_cache_url("x.rds", 2023), "^file://.*%20")
+  expect_match(basename(source_dir), "od data #1", fixed = TRUE)
+  expect_match(od_cache_url("x.rds", 2023), "/od%20data%20%231/x.rds$")
   expect_equal(read_od_table(year = 2017)$pop, c(1, 2, 3) * 2017)
+  expect_equal(read_od_table(year = 2023)$pop, c(1, 2, 3) * 2023)
+})
+
+test_that("every hosted asset of every year has a manifest entry", {
+  manifest <- od_data_manifest()
+  for (year in od_available_years()) {
+    files <- unlist(od_assets(year), use.names = FALSE)
+    expect_true(length(files) > 0)
+    expect_setequal(names(manifest[[as.character(year)]]), files)
+  }
 })
 
 test_that("a local data source that does not exist fails clearly", {

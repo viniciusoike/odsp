@@ -16,6 +16,9 @@
   `{year}` placeholder; a local directory that does not exist fails with a
   clear error.
 * A cached file that no longer matches its checksum is downloaded again.
+* `read_od_microdata()` returns lower-case column names, so
+  `od_survey_design()` finds the weights of the 2023 file (`Fe_dom`,
+  `Fe_fam`, `Fe_via`).
 * Year errors now use cli.
 
 # odsp 0.0.1
