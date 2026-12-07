@@ -4,7 +4,7 @@ _Last updated: 2026-12-07_
 
 Durable context for the odsp project: what it is for, how its repositories fit
 together, and what comes next. Working conventions for the package live in
-`CLAUDE.md`.
+`.claude/CLAUDE.md`.
 
 ## Goal
 
