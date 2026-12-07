@@ -7,3 +7,6 @@
 
 # Data artifacts published as GitHub Release assets
 cached/
+
+# pkgdown site, built and deployed by CI
+docs/
