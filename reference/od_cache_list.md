@@ -1,0 +1,31 @@
+# List or clear the odsp data cache
+
+List or clear the odsp data cache
+
+## Usage
+
+``` r
+od_cache_list()
+
+od_cache_clear(files = NULL)
+```
+
+## Arguments
+
+- files:
+
+  Optional character vector of file names to remove. If `NULL`
+  (default), the entire cache is cleared.
+
+## Value
+
+`od_cache_list()` returns a character vector of cached file paths.
+`od_cache_clear()` invisibly returns the number of files removed.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+od_cache_list()
+} # }
+```
