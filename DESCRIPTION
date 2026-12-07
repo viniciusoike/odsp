@@ -19,6 +19,7 @@ Depends:
 LazyData: true
 LazyDataCompression: xz
 Imports:
+    cli,
     dplyr,
     forcats,
     haven,

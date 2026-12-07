@@ -59,6 +59,11 @@
 #' are *derived* aggregations built on top of the original Metro-SP tables, so
 #' this dictionary is the canonical record of those editorial definitions.
 #'
+#' Income variables (`income_avg`, `income_pc`, `income_med`) have different
+#' price bases by year: 2017 values are multiplied by an IPC-FIPE factor of
+#' 1.1609, and 2023 values are nominal reais of October 2023. See
+#' [read_od_table()] for the other differences between years.
+#'
 #' @format ## `od_dictionary`
 #' A `tibble` with 56 rows and 5 columns:
 #' \describe{

@@ -20,12 +20,20 @@ An \code{sf} object.
 }
 \description{
 Returns the Origin-Destination survey boundaries as \code{sf} objects: OD zones,
-districts, or municipalities. These are bundled with the package; the \code{year}
-argument is accepted for forward compatibility as more survey waves are added.
+districts, or municipalities. The 2017 boundaries are bundled with the
+package as \link{zones}, \link{districts}, and \link{cities}. The 2023 boundaries are
+downloaded on first use from the \code{data-2023} release and cached on disk
+(see \code{\link[=od_cache_dir]{od_cache_dir()}}).
+}
+\details{
+The 2023 boundaries have the columns of the 2017 ones. Zone codes are not
+comparable across years: Metrô redrew the zones for 2023 (527 zones,
+against 517 in 2017).
 }
 \examples{
 \dontrun{
 zones <- read_od_zones()
+zones_2023 <- read_od_zones(2023)
 plot(sf::st_geometry(zones))
 }
 }

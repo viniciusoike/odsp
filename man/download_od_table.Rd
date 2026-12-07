@@ -28,7 +28,8 @@ to the automatic download those readers perform on first use, and mirrors
 }
 \details{
 \code{download_od_table()} fetches both the plain and geometry-joined zone tables;
-\code{download_od_travel_table()} does the same for the travel tables.
+\code{download_od_travel_table()} does the same for the travel tables, which are
+available for 2017 only.
 }
 \examples{
 \dontrun{

@@ -1,0 +1,89 @@
+# Local data source for network-free tests --------------------------------------
+# Writes small stand-ins for the hosted assets of each survey year to a
+# temporary directory, points `odsp.data_url` at it, and swaps the integrity
+# manifest for one matching these files. Reads then go through the real
+# download, verification, and caching path without touching the network. The
+# directory name has a space and a "#", so every test also covers path
+# encoding.
+
+fixture_zone_table <- function(year) {
+  tibble::tibble(
+    code_zone = c(1, 2, 3),
+    name_zone = c("A", "B", "C"),
+    pop = c(1, 2, 3) * year
+  )
+}
+
+fixture_sf <- function(data) {
+  points <- lapply(seq_len(nrow(data)), function(i) {
+    sf::st_point(c(-46.6 + i / 100, -23.5))
+  })
+  sf::st_sf(data, geom = sf::st_sfc(points, crs = 4326))
+}
+
+fixture_assets <- function() {
+  list(
+    `2017` = list(
+      tbl_pod.csv.gz = fixture_zone_table(2017),
+      geo_pod.rds = fixture_sf(fixture_zone_table(2017))
+    ),
+    `2023` = list(
+      tbl_pod_2023.csv.gz = fixture_zone_table(2023),
+      geo_pod_2023.rds = fixture_sf(fixture_zone_table(2023)),
+      zones_2023.rds = fixture_sf(fixture_zone_table(2023)),
+      districts_2023.rds = fixture_sf(tibble::tibble(code_district = 1)),
+      cities_2023.rds = fixture_sf(tibble::tibble(code_muni = c(1, 2)))
+    )
+  )
+}
+
+write_fixture <- function(x, path) {
+  if (grepl("\\.csv\\.gz$", path)) {
+    vroom::vroom_write(x, path)
+  } else {
+    readr::write_rds(x, path)
+  }
+}
+
+local_od_data_source <- function(env = parent.frame()) {
+  source_dir <- file.path(
+    withr::local_tempdir(.local_envir = env),
+    "od data #1"
+  )
+  dir.create(source_dir)
+  cache_dir <- withr::local_tempdir(.local_envir = env)
+
+  assets <- fixture_assets()
+  manifest <- lapply(assets, function(files) {
+    specs <- lapply(names(files), function(file) {
+      path <- file.path(source_dir, file)
+      write_fixture(files[[file]], path)
+      list(
+        md5 = unname(tools::md5sum(path)),
+        bytes = as.integer(file.info(path)$size)
+      )
+    })
+    stats::setNames(specs, names(files))
+  })
+
+  withr::local_options(
+    odsp.data_url = source_dir,
+    odsp.cache_dir = cache_dir,
+    .local_envir = env
+  )
+  testthat::local_mocked_bindings(
+    od_data_manifest = function() manifest,
+    .env = env
+  )
+
+  invisible(source_dir)
+}
+
+# Fail the test if anything tries to download.
+local_no_download <- function(env = parent.frame()) {
+  testthat::local_mocked_bindings(
+    download.file = function(...) stop("no download expected"),
+    .package = "utils",
+    .env = env
+  )
+}

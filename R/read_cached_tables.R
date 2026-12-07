@@ -1,24 +1,86 @@
 # Cached table readers ---------------------------------------------------------
 # odsp is a serving layer: these readers fetch the pre-built POD artifacts
 # (downloading + verifying on first use, see R/cache.R) and shape them for the
-# public read_od_*() functions. The artifacts are produced from the raw Metro-SP
-# database by the build pipeline in the odsp-data repo, not by this package.
+# public read_od_*() functions. The artifacts are produced from the Metro-SP
+# sources by the build pipeline in the odsp-data repo, not by this package.
+
+# Hosted assets for each survey year. File names are unique across years, so
+# the years never share a cache file. 2023 has no travel tables yet. The 2017
+# boundaries are bundled with the package; the 2023 ones are hosted.
+od_assets <- function(year) {
+  switch(
+    as.character(year),
+    `2017` = list(
+      table = "tbl_pod.csv.gz",
+      geo = "geo_pod.rds",
+      travel = "tbl_pod_travel.rds",
+      geo_travel = "geo_pod_travel.rds"
+    ),
+    `2023` = list(
+      table = "tbl_pod_2023.csv.gz",
+      geo = "geo_pod_2023.rds",
+      zones = "zones_2023.rds",
+      districts = "districts_2023.rds",
+      municipalities = "cities_2023.rds"
+    )
+  )
+}
+
+# Boundaries: bundled for 2017, downloaded and cached for later years.
+read_od_boundaries <- function(layer, year) {
+  if (year == 2017L) {
+    bundled <- switch(
+      layer,
+      zones = zones,
+      districts = districts,
+      municipalities = cities
+    )
+    return(sf::st_as_sf(bundled))
+  }
+  file <- od_assets(year)[[layer]]
+  readr::read_rds(od_cache_fetch(file, year))
+}
+
+# Abort when a year has zone tables but no travel tables.
+check_od_travel_year <- function(year, call = rlang::caller_env()) {
+  if (!is.null(od_assets(year)$travel)) {
+    return(invisible(year))
+  }
+  travel_years <- Filter(
+    function(y) !is.null(od_assets(y)$travel),
+    od_available_years()
+  )
+  cli::cli_abort(
+    c(
+      "{year} travel tables are not available yet.",
+      "i" = "Travel tables are available for {.or {travel_years}}.",
+      "i" = "Use {.code read_od_table(year = {year})} for the {year} zone tables."
+    ),
+    class = "odsp_unavailable_error",
+    call = call
+  )
+}
 
 # Zone-level tables: a single wide frame, or an sf object when geo = TRUE.
-read_cached_pod_tables <- function(geo = FALSE, refresh = FALSE) {
+read_cached_pod_tables <- function(year, geo = FALSE, refresh = FALSE) {
+  assets <- od_assets(year)
   if (geo) {
-    readr::read_rds(od_cache_fetch("geo_pod.rds", refresh = refresh))
+    readr::read_rds(od_cache_fetch(assets$geo, year, refresh = refresh))
   } else {
     vroom::vroom(
-      od_cache_fetch("tbl_pod.csv.gz", refresh = refresh),
+      od_cache_fetch(assets$table, year, refresh = refresh),
       show_col_types = FALSE
     )
   }
 }
 
 # Travel tables: a named list; honour the requested subset.
-read_cached_pod_travel_tables <- function(geo = FALSE, tables = "all",
-                                          refresh = FALSE) {
+read_cached_pod_travel_tables <- function(
+  year,
+  geo = FALSE,
+  tables = "all",
+  refresh = FALSE
+) {
   all_tables <- c("motive", "mode", "od", "time")
   if (identical(tables, "all")) {
     name_tables <- all_tables
@@ -27,10 +89,13 @@ read_cached_pod_travel_tables <- function(geo = FALSE, tables = "all",
     name_tables <- tables
   }
 
-  file <- if (geo) "geo_pod_travel.rds" else "tbl_pod_travel.rds"
-  dat <- readr::read_rds(od_cache_fetch(file, refresh = refresh))
+  assets <- od_assets(year)
+  file <- if (geo) assets$geo_travel else assets$travel
+  dat <- readr::read_rds(od_cache_fetch(file, year, refresh = refresh))
 
   keep <- intersect(paste0("travel_", name_tables), names(dat))
-  if (length(keep) > 0) dat <- dat[keep]
+  if (length(keep) > 0) {
+    dat <- dat[keep]
+  }
   dat
 }

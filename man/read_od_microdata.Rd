@@ -17,7 +17,8 @@ with ASCII-transliterated labels. Identifier, weight, income, quantity, age,
 and zone columns are left numeric.}
 }
 \value{
-A \link[tibble:tibble]{tibble} of microdata, one row per trip record.
+A \link[tibble:tibble]{tibble} of microdata, one row per trip record,
+with lower-case column names in every survey year.
 }
 \description{
 Reads the Origin-Destination survey microdata from the SPSS (\code{.sav}) file

@@ -69,6 +69,15 @@ od_microdata_url <- function(year) {
 download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   check_od_year(year)
   spec <- od_microdata_manifest()[[as.character(year)]]
+  if (is.null(spec)) {
+    cli::cli_abort(
+      c(
+        "{year} microdata is not available in odsp yet.",
+        "i" = "Pass a downloaded {.file .sav} file to {.fn read_od_microdata} with {.arg path}."
+      ),
+      class = "odsp_unavailable_error"
+    )
+  }
   url <- od_microdata_url(year)
   sav_name <- basename(spec$sav)
   dest <- file.path(od_cache_dir(), sav_name)
@@ -93,7 +102,10 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   )
   if (!ok || !file.exists(tmp)) {
     stop(
-      "Failed to download the POD ", year, " microdata from ", url,
+      "Failed to download the POD ",
+      year,
+      " microdata from ",
+      url,
       ".\nCheck your internet connection or set `options(odsp.microdata_url = ...)`.",
       call. = FALSE
     )
@@ -107,7 +119,9 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
     hits <- grep(paste0("(^|/)", sav_name, "$"), members, value = TRUE)
     if (length(hits) == 0) {
       stop(
-        "Could not find '", sav_name, "' inside the downloaded archive.",
+        "Could not find '",
+        sav_name,
+        "' inside the downloaded archive.",
         call. = FALSE
       )
     }
@@ -119,7 +133,9 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   utils::unzip(tmp, files = member, exdir = exdir, junkpaths = TRUE)
 
   extracted <- file.path(exdir, basename(member))
-  if (!file.exists(extracted) || !file.copy(extracted, dest, overwrite = TRUE)) {
+  if (
+    !file.exists(extracted) || !file.copy(extracted, dest, overwrite = TRUE)
+  ) {
     stop("Failed to extract the microdata file to the cache.", call. = FALSE)
   }
 
@@ -143,7 +159,8 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
 #'   with ASCII-transliterated labels. Identifier, weight, income, quantity, age,
 #'   and zone columns are left numeric.
 #'
-#' @return A [tibble][tibble::tibble] of microdata, one row per trip record.
+#' @return A [tibble][tibble::tibble] of microdata, one row per trip record,
+#'   with lower-case column names in every survey year.
 #' @export
 #'
 #' @examples
@@ -166,6 +183,8 @@ read_od_microdata <- function(path = NULL, year = 2017, labelled = TRUE) {
   rlang::check_installed("haven", "to read the SPSS microdata.")
 
   pod <- haven::read_sav(path)
+  # The 2023 file mixes case (Fe_dom, Fe_fam, Fe_via, DATA); 2017 is lower case.
+  names(pod) <- tolower(names(pod))
 
   if (labelled) {
     rlang::check_installed(
@@ -175,7 +194,15 @@ read_od_microdata <- function(path = NULL, year = 2017, labelled = TRUE) {
     pod <- dplyr::mutate(
       pod,
       dplyr::across(
-        -dplyr::contains(c("fe_", "renda_", "qt_", "idade", "zona", "co_", "id_")),
+        -dplyr::contains(c(
+          "fe_",
+          "renda_",
+          "qt_",
+          "idade",
+          "zona",
+          "co_",
+          "id_"
+        )),
         labelled_ascii
       )
     )
@@ -211,17 +238,20 @@ labelled_ascii <- function(x) {
 #' design <- od_survey_design(md, level = "household")
 #' survey::svymean(~idade, design, na.rm = TRUE)
 #' }
-od_survey_design <- function(data, level = c("person", "household", "family", "trip")) {
+od_survey_design <- function(
+  data,
+  level = c("person", "household", "family", "trip")
+) {
   level <- match.arg(level)
   stopifnot(is.data.frame(data))
   rlang::check_installed("survey", "to build survey designs.")
 
   spec <- switch(
     level,
-    person    = list(weight = "fe_pess", id = "id_pess"),
-    household = list(weight = "fe_dom",  id = "id_dom"),
-    family    = list(weight = "fe_fam",  id = "id_fam"),
-    trip      = list(weight = "fe_via",  id = NULL)
+    person = list(weight = "fe_pess", id = "id_pess"),
+    household = list(weight = "fe_dom", id = "id_dom"),
+    family = list(weight = "fe_fam", id = "id_fam"),
+    trip = list(weight = "fe_via", id = NULL)
   )
 
   missing_cols <- setdiff(c(spec$weight, spec$id, "zona"), names(data))
