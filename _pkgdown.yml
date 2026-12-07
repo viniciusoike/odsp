@@ -10,11 +10,14 @@ reference:
   contents:
   - read_od_table
   - read_od_travel_table
+  - download_od_table
   - list_od_tables
   - od_available_years
 
 - title: Spatial boundaries
-  desc: Bundled `sf` boundaries for the survey area.
+  desc: >
+    `sf` boundaries for the survey area. 2017 is bundled; later waves are
+    downloaded on first use.
   contents:
   - read_od_zones
   - read_od_districts
@@ -22,9 +25,10 @@ reference:
 
 - title: Microdata and survey designs
   desc: >
-    Read the user-supplied Metrô microdata and build correctly weighted
+    Download Metrô's microdata, read it, and build correctly weighted
     `survey` designs.
   contents:
+  - download_od_microdata
   - read_od_microdata
   - od_survey_design
   - od_microdata_levels

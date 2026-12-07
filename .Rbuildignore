@@ -5,6 +5,7 @@
 ^data-raw$
 ^cached$
 ^CLAUDE\.md$
+^dev$
 ^docs$
 ^\.claude$
 ^\.Rprofile$
