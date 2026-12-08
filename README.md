@@ -1,11 +1,13 @@
 # odsp <img src="man/figures/logo.png" align="right" height="139" alt="odsp hex logo" />
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/viniciusoike/odsp/workflows/R-CMD-check/badge.svg)](https://github.com/viniciusoike/odsp/actions)
+[![R-CMD-check](https://github.com/viniciusoike/odsp/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/viniciusoike/odsp/actions/workflows/R-CMD-check.yaml)
 [![r-universe status badge](https://viniciusoike.r-universe.dev/badges/odsp)](https://viniciusoike.r-universe.dev)
 <!-- badges: end -->
 
 ## Overview
+
+Documentation: <https://viniciusoike.github.io/odsp/>
 
 `odsp` provides tidy access to the **São Paulo Origin-Destination Survey**
 (*Pesquisa Origem-Destino*), conducted by Metrô-SP. It exposes three layers of
@@ -72,8 +74,8 @@ zones_2023 <- read_od_zones(2023)
 # Variable dictionary for the aggregated tables
 od_dictionary
 
-# Microdata + survey design (point at your own Metrô .sav download)
-md <- read_od_microdata("OD_2017_v1.sav")
+# Microdata + survey design (downloaded from Metrô and cached on first use)
+md <- read_od_microdata()
 design <- od_survey_design(md, level = "person")
 survey::svymean(~idade, design, na.rm = TRUE)
 ```
@@ -81,9 +83,11 @@ survey::svymean(~idade, design, na.rm = TRUE)
 ## Data source
 
 The survey is published by Metrô-SP at
-<https://www.metro.sp.gov.br/pesquisa-od/>. `odsp` redistributes the curated
-aggregated tables and boundaries, but **not** the raw microdata — download that
-yourself and pass the file path to `read_od_microdata()`.
+<https://www.metro.sp.gov.br/pesquisa-od/>. `odsp` serves the curated
+aggregated tables and boundaries. The microdata comes straight from Metrô's
+open-data portal: `download_od_microdata()` fetches and caches it, and
+`read_od_microdata()` calls it when you pass no `path`. To read a `.sav` you
+already have, pass its path.
 
 The tables come from the `data-2017` and `data-2023` releases of
 [odsp-data](https://github.com/viniciusoike/odsp-data). To read them from
