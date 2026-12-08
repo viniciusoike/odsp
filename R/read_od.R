@@ -110,8 +110,8 @@ read_od_table <- function(
 #'
 #' @inheritParams read_od_table
 #'
-#' @return A named `list` of [tibble][tibble::tibble]s (or `sf` objects when
-#'   `geo = TRUE`).
+#' @return A named `list` of [tibble][tibble::tibble]s. With `geo = TRUE`,
+#'   `travel_time` is an `sf` object.
 #' @export
 #'
 #' @examples
@@ -221,7 +221,7 @@ list_od_tables <- function() {
     "motive"       , "travel" , "Daily trips attracted by trip motive."                                ,
     "mode"         , "travel" , "Daily trips attracted by main transport mode."                        ,
     "od"           , "travel" , "Daily origin-destination trip flows."                                 ,
-    "time"         , "travel" , "Average travel time by trip type."
+    "time"         , "travel" , "Average travel time by trip type and origin zone."
   )
 }
 

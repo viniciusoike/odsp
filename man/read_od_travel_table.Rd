@@ -18,8 +18,8 @@ returns the full zone table.}
 \item{refresh}{If \code{TRUE}, ignore any cached copy and re-download.}
 }
 \value{
-A named \code{list} of \link[tibble:tibble]{tibble}s (or \code{sf} objects when
-\code{geo = TRUE}).
+A named \code{list} of \link[tibble:tibble]{tibble}s. With \code{geo = TRUE},
+\code{travel_time} is an \code{sf} object.
 }
 \description{
 Imports the travel-level POD tables: trip motive, transport mode,
