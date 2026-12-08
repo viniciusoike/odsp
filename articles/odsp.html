@@ -78,8 +78,8 @@ with the expansion weights and strata of each level.</li>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/viniciusoike/odsp" class="external-link">odsp</a></span><span class="op">)</span></span></code></pre></div>
 <p>Every reader takes a <code>year</code> argument, and two survey years
-are available. 2023 has zone tables and boundaries. Travel tables and
-the microdata download cover 2017 only.</p>
+are available. 2023 has zone tables, boundaries, and microdata. Its
+travel tables are not available yet.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/od_available_years.html">od_available_years</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2017 2023</span></span></code></pre></div>
@@ -202,17 +202,17 @@ codes differ between survey years.</p>
 </h2>
 <p>Metrô-SP distributes the household-travel microdata under its own
 terms, so <code>odsp</code> does not re-host it.
-<code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code> downloads the SPSS (<code>.sav</code>)
-file from Metrô’s open-data portal and caches it. To read a file you
-already have, such as the 2023 microdata, pass its path.
-<code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> then wraps
+<code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code> downloads the official zip from Metrô’s
+open-data portal on first use and caches the SPSS (<code>.sav</code>)
+file; the 2023 zip is about 200 MB. To read a file you already have,
+pass its path. <code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> then wraps
 <code><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">survey::svydesign()</a></code> with the expansion weights and strata
 of the level you want to analyse.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/od_microdata_levels.html">od_microdata_levels</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "person"    "household" "family"    "trip"</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_microdata.html">read_od_microdata</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_microdata.html">read_od_microdata</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Build a weighted, zone-stratified design at the person level</span></span>
 <span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/od_survey_design.html">od_survey_design</a></span><span class="op">(</span><span class="va">md</span>, level <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span></span>

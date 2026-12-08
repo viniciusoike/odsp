@@ -58,26 +58,31 @@ file is downloaded and cached via <code><a href="download_od_microdata.html">dow
 
 
 <dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
-<dd><p>Survey year. See <code><a href="od_available_years.html">od_available_years()</a></code> for supported values.
-Only 2017 can be downloaded; for 2023, pass the <code>.sav</code> file with <code>path</code>.</p></dd>
+<dd><p>Survey year. See <code><a href="od_available_years.html">od_available_years()</a></code> for supported values.</p></dd>
 
 
 <dt id="arg-labelled">labelled<a class="anchor" aria-label="anchor" href="#arg-labelled"></a></dt>
-<dd><p>If <code>TRUE</code> (default), convert columns to factors with
-ASCII-transliterated labels. Identifier, weight, income, quantity, age,
-zone, and coordinate columns stay numeric.</p></dd>
+<dd><p>If <code>TRUE</code> (default), convert SPSS labelled columns to factors
+with ASCII-transliterated labels. The first-record flags (<code>f_dom</code>, <code>f_fam</code>,
+<code>f_pess</code>) become plain numbers. Columns without value labels, such as
+weights, ids, ages, and zones, are left as they are.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a> of microdata, one row per trip record,
-with lower-case column names in every survey year.</p>
+with lower-case ASCII column names in every survey year.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>If <code>path</code> is <code>NULL</code> (default), the microdata is downloaded from Metrô-SP and
 cached via <code><a href="download_od_microdata.html">download_od_microdata()</a></code>. Pass a <code>path</code> to read a <code>.sav</code> file you
 have already downloaded yourself.</p>
+<p>Column types differ between waves. In 2023, <code>id_fam</code> and <code>id_pess</code> are
+numeric (character in 2017), and some numeric fields such as individual
+income (<code>vl_ren_i</code>) are stored as text with <code>"NULL"</code> for missing values. A
+few 2023 text columns code yes/no as <code>"S"</code>/<code>"N"</code>; with <code>labelled = TRUE</code> they
+are mapped to their <code>Sim</code>/<code>Nao</code> labels, and <code>""</code> or <code>"NULL"</code> become <code>NA</code>.</p>
     </div>
 
     <div class="section level2">

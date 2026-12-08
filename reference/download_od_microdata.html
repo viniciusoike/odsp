@@ -56,8 +56,7 @@ the cache unless <code>refresh = TRUE</code>.</p>
 
 
 <dl><dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
-<dd><p>Survey year. Only 2017 can be downloaded; for 2023, pass the
-<code>.sav</code> file to <code><a href="read_od_microdata.html">read_od_microdata()</a></code> with <code>path</code>.</p></dd>
+<dd><p>Survey year. See <code><a href="od_available_years.html">od_available_years()</a></code> for supported values.</p></dd>
 
 
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
@@ -80,13 +79,17 @@ and does not re-host it. Pass the returned path to <code><a href="read_od_microd
 call <code><a href="read_od_microdata.html">read_od_microdata()</a></code> with no <code>path</code> to download and read in one step.
 To download from another location, set the <code>odsp.microdata_url</code> option or
 the <code>ODSP_MICRODATA_URL</code> environment variable to the URL of the zip file.</p>
+<p>Metro-SP ships each wave as one zip with maps and tables, so the first
+download is large: about 200 MB for 2023. The 2023 data comes from the
+revised release of 19 February 2025, which corrects the household and family
+weights.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="va">sav</span> <span class="op">&lt;-</span> <span class="fu">download_od_microdata</span><span class="op">(</span><span class="fl">2017</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_od_microdata.html">read_od_microdata</a></span><span class="op">(</span><span class="va">sav</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sav</span> <span class="op">&lt;-</span> <span class="fu">download_od_microdata</span><span class="op">(</span><span class="fl">2023</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_od_microdata.html">read_od_microdata</a></span><span class="op">(</span><span class="va">sav</span>, year <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

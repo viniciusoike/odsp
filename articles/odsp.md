@@ -18,8 +18,8 @@ library(odsp)
 ```
 
 Every reader takes a `year` argument, and two survey years are
-available. 2023 has zone tables and boundaries. Travel tables and the
-microdata download cover 2017 only.
+available. 2023 has zone tables, boundaries, and microdata. Its travel
+tables are not available yet.
 
 ``` r
 
@@ -169,9 +169,9 @@ between survey years.
 Metrô-SP distributes the household-travel microdata under its own terms,
 so `odsp` does not re-host it.
 [`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md)
-downloads the SPSS (`.sav`) file from Metrô’s open-data portal and
-caches it. To read a file you already have, such as the 2023 microdata,
-pass its path.
+downloads the official zip from Metrô’s open-data portal on first use
+and caches the SPSS (`.sav`) file; the 2023 zip is about 200 MB. To read
+a file you already have, pass its path.
 [`od_survey_design()`](https://viniciusoike.github.io/odsp/reference/od_survey_design.md)
 then wraps
 [`survey::svydesign()`](https://rdrr.io/pkg/survey/man/svydesign.html)
@@ -185,7 +185,7 @@ od_microdata_levels()
 
 ``` r
 
-md <- read_od_microdata()
+md <- read_od_microdata(year = 2023)
 
 # Build a weighted, zone-stratified design at the person level
 design <- od_survey_design(md, level = "person")

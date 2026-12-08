@@ -34,8 +34,8 @@ use and cached on disk (see
 so later calls work offline.
 
 Two survey years are available, 2017 and 2023. 2023 has zone tables and
-boundaries with the same columns as 2017. Travel tables and the
-microdata download cover 2017 only.
+boundaries with the same columns as 2017, plus microdata. Its travel
+tables are not available yet.
 
 ## Installation
 
@@ -92,7 +92,7 @@ The survey is published by Metrô-SP at
 aggregated tables and boundaries. The microdata comes straight from
 Metrô’s open-data portal:
 [`download_od_microdata()`](https://viniciusoike.github.io/odsp/reference/download_od_microdata.md)
-fetches and caches it, and
+fetches and caches it (about 200 MB for 2023), and
 [`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md)
 calls it when you pass no `path`. To read a `.sav` you already have,
 pass its path.

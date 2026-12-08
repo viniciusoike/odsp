@@ -16,10 +16,9 @@ download_od_microdata(year = 2017, refresh = FALSE, quiet = FALSE)
 
 - year:
 
-  Survey year. Only 2017 can be downloaded; for 2023, pass the `.sav`
-  file to
-  [`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md)
-  with `path`.
+  Survey year. See
+  [`od_available_years()`](https://viniciusoike.github.io/odsp/reference/od_available_years.md)
+  for supported values.
 
 - refresh:
 
@@ -45,11 +44,16 @@ with no `path` to download and read in one step. To download from
 another location, set the `odsp.microdata_url` option or the
 `ODSP_MICRODATA_URL` environment variable to the URL of the zip file.
 
+Metro-SP ships each wave as one zip with maps and tables, so the first
+download is large: about 200 MB for 2023. The 2023 data comes from the
+revised release of 19 February 2025, which corrects the household and
+family weights.
+
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
-sav <- download_od_microdata(2017)
-md <- read_od_microdata(sav)
+sav <- download_od_microdata(2023)
+md <- read_od_microdata(sav, year = 2023)
 } # }
 ```

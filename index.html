@@ -74,7 +74,7 @@
 </ol>
 <p>The aggregated tables are <em>derived</em> (editorial groupings built on the original Metrô-SP categories); their definitions are documented in <code>od_dictionary</code>. For the original, unaggregated data, use the microdata.</p>
 <p>Tables, the 2023 boundaries, and the microdata are downloaded on first use and cached on disk (see <code><a href="reference/od_cache_dir.html">od_cache_dir()</a></code>), so later calls work offline.</p>
-<p>Two survey years are available, 2017 and 2023. 2023 has zone tables and boundaries with the same columns as 2017. Travel tables and the microdata download cover 2017 only.</p>
+<p>Two survey years are available, 2017 and 2023. 2023 has zone tables and boundaries with the same columns as 2017, plus microdata. Its travel tables are not available yet.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -124,7 +124,7 @@
 <div class="section level2">
 <h2 id="data-source">Data source<a class="anchor" aria-label="anchor" href="#data-source"></a>
 </h2>
-<p>The survey is published by Metrô-SP at <a href="https://www.metro.sp.gov.br/pesquisa-od/" class="external-link uri">https://www.metro.sp.gov.br/pesquisa-od/</a>. <code>odsp</code> serves the curated aggregated tables and boundaries. The microdata comes straight from Metrô’s open-data portal: <code><a href="reference/download_od_microdata.html">download_od_microdata()</a></code> fetches and caches it, and <code><a href="reference/read_od_microdata.html">read_od_microdata()</a></code> calls it when you pass no <code>path</code>. To read a <code>.sav</code> you already have, pass its path.</p>
+<p>The survey is published by Metrô-SP at <a href="https://www.metro.sp.gov.br/pesquisa-od/" class="external-link uri">https://www.metro.sp.gov.br/pesquisa-od/</a>. <code>odsp</code> serves the curated aggregated tables and boundaries. The microdata comes straight from Metrô’s open-data portal: <code><a href="reference/download_od_microdata.html">download_od_microdata()</a></code> fetches and caches it (about 200 MB for 2023), and <code><a href="reference/read_od_microdata.html">read_od_microdata()</a></code> calls it when you pass no <code>path</code>. To read a <code>.sav</code> you already have, pass its path.</p>
 <p>The tables come from the <code>data-2017</code> and <code>data-2023</code> releases of <a href="https://github.com/viniciusoike/odsp-data" class="external-link">odsp-data</a>. To read them from another location, such as a local odsp-data checkout, set <code>options(odsp.data_url = "path/or/url")</code>; <code><a href="reference/od_cache_dir.html">?od_cache_dir</a></code> describes the option.</p>
 </div>
 </div>
