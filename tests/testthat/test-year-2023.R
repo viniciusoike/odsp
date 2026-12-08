@@ -136,6 +136,17 @@ test_that("the real 2023 microdata matches Metro's published totals", {
   expect_equal(total(md, "household"), 7830108, tolerance = 1e-7)
   expect_equal(total(md, "person"), 21236852, tolerance = 1e-7)
   expect_equal(total(md, "trip"), 35661062, tolerance = 1e-7)
+  expect_equal(total(sp, "family"), 4454685.5, tolerance = 1e-7)
+  expect_equal(total(md, "family"), 7873143.9, tolerance = 1e-7)
+
+  # A filtered subset still counts every household it touches.
+  elder <- md[md$idade >= 60, ]
+  expect_equal(
+    total(elder, "household"),
+    sum(md$fe_dom[!duplicated(md$id_dom) & md$id_dom %in% elder$id_dom])
+  )
+  expect_false(any(md$id_dom == ""))
+  expect_equal(levels(md$servir_o), c("Sim", "Nao"))
 })
 
 # Real artifacts ---------------------------------------------------------------

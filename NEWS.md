@@ -13,15 +13,19 @@
 * Added the 2023 microdata. `download_od_microdata(2023)` and
   `read_od_microdata(year = 2023)` fetch Metrô's revised release of 19 February
   2025 (about 200 MB).
-* `od_survey_design()` keeps one record per person, household, or family by
-  Metrô's first-record flags (`f_pess`, `f_dom`, `f_fam`) instead of the ids.
-  The first record of the 2023 file has a blank `id_dom`, which counted one
-  household twice.
+* `read_od_microdata()` fills the blank `id_dom` of the first 2023 record, so
+  `od_survey_design()` no longer counts that household twice.
+* `download_od_microdata()` allows up to an hour for the download and reports
+  the underlying error when it fails. `odsp.microdata_url` accepts a `{year}`
+  placeholder.
 * `od_survey_design(level = "trip")` drops people who made no trips. The 2017
   trip design failed on their missing weights.
 * `read_od_microdata(labelled = TRUE)` converts only columns with value labels.
   It no longer turns numeric columns such as `duracao` and `distancia` into
-  factors, and it reads the 2023 interview date.
+  factors, and it reads the 2023 interview date. The first-record flags become
+  plain numbers, and 2023 yes/no columns coded `"S"`/`"N"` map to their
+  `Sim`/`Nao` labels.
+* `read_od_microdata()` returns ASCII column names (`raca`, not `raça`).
 * Each survey year now downloads from its own odsp-data release
   (`data-2017`, `data-2023`). `odsp.data_url` accepts a local directory and a
   `{year}` placeholder; a local directory that does not exist fails with a

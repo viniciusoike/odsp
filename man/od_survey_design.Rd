@@ -18,10 +18,10 @@ A \code{\link[survey:svydesign]{survey::svydesign()}} object.
 \description{
 Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with the correct expansion weights and strata for
 the requested analysis level. The POD design is stratified by survey zone
-(\code{zona}). The person, household, and family levels keep one record per unit,
-the one Metro-SP flags as its first record (\code{f_pess}, \code{f_dom}, \code{f_fam}). The
-trip level keeps every record with a positive trip weight, which drops people
-who made no trips.
+(\code{zona}). The person, household, and family levels keep one record per unit
+(\code{id_pess}, \code{id_dom}, \code{id_fam}), so a filtered subset still counts every unit
+it contains. The trip level keeps every record with a positive trip weight,
+which drops people who made no trips.
 }
 \examples{
 \dontrun{

@@ -13,13 +13,13 @@ file is downloaded and cached via \code{\link[=download_od_microdata]{download_o
 \item{year}{Survey year. See \code{\link[=od_available_years]{od_available_years()}} for supported values.}
 
 \item{labelled}{If \code{TRUE} (default), convert SPSS labelled columns to factors
-with ASCII-transliterated labels. Identifier, weight, first-record flag
-(\code{f_dom}, \code{f_fam}, \code{f_pess}), income, quantity, age, and zone columns keep
-their codes. Columns without value labels are left as they are.}
+with ASCII-transliterated labels. The first-record flags (\code{f_dom}, \code{f_fam},
+\code{f_pess}) become plain numbers. Columns without value labels, such as
+weights, ids, ages, and zones, are left as they are.}
 }
 \value{
 A \link[tibble:tibble]{tibble} of microdata, one row per trip record,
-with lower-case column names in every survey year.
+with lower-case ASCII column names in every survey year.
 }
 \description{
 Reads the Origin-Destination survey microdata from the SPSS (\code{.sav}) file
@@ -30,6 +30,12 @@ pass the result to \code{\link[=od_survey_design]{od_survey_design()}} to build 
 If \code{path} is \code{NULL} (default), the microdata is downloaded from Metro-SP and
 cached via \code{\link[=download_od_microdata]{download_od_microdata()}}. Pass a \code{path} to read a \code{.sav} file you
 have already downloaded yourself.
+
+Column types differ between waves. In 2023, \code{id_fam} and \code{id_pess} are
+numeric (character in 2017), and some numeric fields such as individual
+income (\code{vl_ren_i}) are stored as text with \code{"NULL"} for missing values. A
+few 2023 text columns code yes/no as \code{"S"}/\code{"N"}; with \code{labelled = TRUE} they
+are mapped to their \code{Sim}/\code{Nao} labels, and \code{""} or \code{"NULL"} become \code{NA}.
 }
 \examples{
 \dontrun{
