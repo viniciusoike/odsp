@@ -1,6 +1,8 @@
-# POD Zones
+# POD zones (2017)
 
-A spatial `sf` data.frame with 517 rows and 11 columns.
+An `sf` object with the borders of the 2017 OD zones.
+[`read_od_zones()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md)
+also returns the 2023 zones.
 
 ## Usage
 
@@ -12,7 +14,7 @@ zones
 
 ### `zones`
 
-A `sf` data.frame with 517 rows and 11 columns:
+An `sf` data frame with 517 rows and 11 columns.
 
 - code_zone:
 
@@ -24,11 +26,11 @@ A `sf` data.frame with 517 rows and 11 columns:
 
 - code_muni:
 
-  Numeric code identifying each city.
+  Numeric code identifying each municipality.
 
 - name_muni:
 
-  Name of the city.
+  Name of the municipality.
 
 - code_district:
 
@@ -44,12 +46,12 @@ A `sf` data.frame with 517 rows and 11 columns:
 
 - is_cbd:
 
-  Binary variable (dummy) indicating if district is inside the São Paulo
-  CBD.
+  Dummy equal to 1 if the zone is inside São Paulo's central business
+  district (CBD).
 
 - name_region:
 
-  Name of the region. Only applies for São Paulo
+  Name of the region. Applies only to the municipality of São Paulo.
 
 - region_simplified:
 

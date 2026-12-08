@@ -2,10 +2,10 @@
 
 Wraps
 [`survey::svydesign()`](https://rdrr.io/pkg/survey/man/svydesign.html)
-with the correct expansion weights and strata for the requested analysis
-level. The POD design is stratified by survey zone (`zona`); person,
-household, and family levels are de-duplicated to one record per unit
-before weighting, while the trip level keeps every trip record.
+with the expansion weights and strata of the requested analysis level.
+The POD design is stratified by survey zone (`zona`); person, household,
+and family levels are de-duplicated to one record per unit before
+weighting, while the trip level keeps every trip record.
 
 ## Usage
 
@@ -35,7 +35,7 @@ object.
 
 ``` r
 if (FALSE) { # \dontrun{
-md <- read_od_microdata("OD_2017_v1.sav")
+md <- read_od_microdata()
 design <- od_survey_design(md, level = "household")
 survey::svymean(~idade, design, na.rm = TRUE)
 } # }

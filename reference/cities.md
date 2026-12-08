@@ -1,6 +1,9 @@
-# POD Cities shape file
+# POD municipalities (2017)
 
-A spatial `sf` object with the city borders of all POD cities.
+An `sf` object with the borders of the municipalities in the 2017
+survey.
+[`read_od_municipalities()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md)
+also returns the 2023 borders.
 
 ## Usage
 
@@ -12,19 +15,19 @@ cities
 
 ### `cities`
 
-A `sf` data.frame with 39 rows and 4 columns.
+An `sf` data frame with 39 rows and 4 columns.
 
 - code_muni:
 
-  Numeric code identifying each city.
+  Numeric code identifying each municipality.
 
 - name_muni:
 
-  Name of the city.
+  Name of the municipality.
 
 - code_muni_ibge:
 
-  7-digit numeric code from IBGE.
+  7-digit code from IBGE, Brazil's statistics office.
 
 - area_ha:
 

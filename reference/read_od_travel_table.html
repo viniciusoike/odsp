@@ -61,10 +61,9 @@ origin-destination flows, and travel time. Travel tables are available for
 
 
 <dt id="arg-tables">tables<a class="anchor" aria-label="anchor" href="#arg-tables"></a></dt>
-<dd><p>Which tables to include. Defaults to <code>"all"</code>. See
-<code><a href="list_od_tables.html">list_od_tables()</a></code> for the available table names. <code>read_od_travel_table()</code>
-honours this; <code><a href="read_od_table.html">read_od_table()</a></code> returns the full cached zone table (a single
-wide frame that cannot be subset).</p></dd>
+<dd><p>Travel tables to return: <code>"all"</code> (default) or names of travel
+tables from <code><a href="list_od_tables.html">list_od_tables()</a></code>. Ignored by <code><a href="read_od_table.html">read_od_table()</a></code>, which always
+returns the full zone table.</p></dd>
 
 
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>

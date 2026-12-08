@@ -24,12 +24,12 @@ read_od_travel_table(year = 2017, geo = FALSE, tables = "all", refresh = FALSE)
 
 - tables:
 
-  Which tables to include. Defaults to `"all"`. See
-  [`list_od_tables()`](https://viniciusoike.github.io/odsp/reference/list_od_tables.md)
-  for the available table names. `read_od_travel_table()` honours this;
-  [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md)
-  returns the full cached zone table (a single wide frame that cannot be
-  subset).
+  Travel tables to return: `"all"` (default) or names of travel tables
+  from
+  [`list_od_tables()`](https://viniciusoike.github.io/odsp/reference/list_od_tables.md).
+  Ignored by
+  [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md),
+  which always returns the full zone table.
 
 - refresh:
 

@@ -1,6 +1,7 @@
 # List or clear the odsp data cache
 
-List or clear the odsp data cache
+`od_cache_list()` lists the files in the cache; `od_cache_clear()`
+deletes them.
 
 ## Usage
 

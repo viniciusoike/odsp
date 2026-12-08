@@ -2,7 +2,7 @@
 
 ## Aggregated tables
 
-Curated, zone-level summaries. Downloaded on first use and cached on
+Curated zone and travel summaries. Downloaded on first use and cached on
 disk.
 
 - [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md)
@@ -19,8 +19,8 @@ disk.
 
 ## Spatial boundaries
 
-`sf` boundaries for the survey area. 2017 is bundled; later waves are
-downloaded on first use.
+`sf` boundaries for the survey area. 2017 is bundled; later survey years
+are downloaded on first use.
 
 - [`read_od_zones()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md)
   [`read_od_districts()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md)
@@ -29,11 +29,11 @@ downloaded on first use.
 
 ## Microdata and survey designs
 
-Download Metrô’s microdata, read it, and build correctly weighted
-`survey` designs.
+Download Metrô’s microdata, read it, and build weighted `survey`
+designs.
 
 - [`download_od_microdata()`](https://viniciusoike.github.io/odsp/reference/download_od_microdata.md)
-  : Download the POD household-travel microdata from Metro-SP
+  : Download the POD household-travel microdata from Metrô-SP
 - [`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md)
   : Read the POD household-travel microdata
 - [`od_survey_design()`](https://viniciusoike.github.io/odsp/reference/od_survey_design.md)
@@ -56,10 +56,10 @@ Manage the on-disk data cache.
 Bundled spatial boundaries and the variable dictionary.
 
 - [`zones`](https://viniciusoike.github.io/odsp/reference/zones.md) :
-  POD Zones
+  POD zones (2017)
 - [`districts`](https://viniciusoike.github.io/odsp/reference/districts.md)
-  : POD Districts and Regions
+  : POD districts and regions (2017)
 - [`cities`](https://viniciusoike.github.io/odsp/reference/cities.md) :
-  POD Cities shape file
+  POD municipalities (2017)
 - [`od_dictionary`](https://viniciusoike.github.io/odsp/reference/od_dictionary.md)
   : POD variable dictionary

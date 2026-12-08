@@ -34,51 +34,38 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="odsp-development-version">odsp (development version)<a class="anchor" aria-label="anchor" href="#odsp-development-version"></a></h2>
-<ul><li>Added the 2023 survey wave. <code>read_od_table(year = 2023)</code> and <code>download_od_table(year = 2023)</code> serve the 2023 zone table, with the same columns as 2017.</li>
-<li>
-<code><a href="../reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="../reference/read_od_zones.html">read_od_districts()</a></code>, and <code><a href="../reference/read_od_zones.html">read_od_municipalities()</a></code> serve the 2023 boundaries with <code>year = 2023</code>. They are downloaded from the <code>data-2023</code> release and cached; the 2017 boundaries stay bundled.</li>
-<li>The 2023 zone table is built from Metrô’s revised site tables of 19 February
+<ul><li>Added the 2023 survey year. <code>read_od_table(year = 2023)</code> and <code>download_od_table(year = 2023)</code> serve the 2023 zone table, with the same columns as 2017.</li>
+<li>Added the 2023 boundaries to <code><a href="../reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="../reference/read_od_zones.html">read_od_districts()</a></code>, and <code><a href="../reference/read_od_zones.html">read_od_municipalities()</a></code> with <code>year = 2023</code>. They are downloaded from the <code>data-2023</code> release and cached; the 2017 boundaries stay bundled.</li>
+<li>Built the 2023 zone table from Metrô’s revised site tables of 19 February
 <ol start="2025" style="list-style-type: decimal"><li></li>
 </ol></li>
-<li>
-<code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code>, <code><a href="../reference/download_od_table.html">download_od_travel_table()</a></code>, and <code><a href="../reference/download_od_microdata.html">download_od_microdata()</a></code> now error clearly for 2023, which has no travel tables or microdata in odsp yet.</li>
-<li>Each survey year now downloads from its own odsp-data release (<code>data-2017</code>, <code>data-2023</code>). <code>odsp.data_url</code> accepts a local directory and a <code>{year}</code> placeholder; a local directory that does not exist fails with a clear error.</li>
-<li>A cached file that no longer matches its checksum is downloaded again.</li>
-<li>
-<code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code> returns lower-case column names, so <code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> finds the weights of the 2023 file (<code>Fe_dom</code>, <code>Fe_fam</code>, <code>Fe_via</code>).</li>
-<li>Year errors now use cli.</li>
+<li>Changed <code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code>, <code><a href="../reference/download_od_table.html">download_od_travel_table()</a></code>, and <code><a href="../reference/download_od_microdata.html">download_od_microdata()</a></code> to error for 2023. Travel tables and the microdata download cover 2017 only.</li>
+<li>Moved each survey year to its own odsp-data release (<code>data-2017</code>, <code>data-2023</code>). <code>odsp.data_url</code> accepts a local directory and a <code>{year}</code> placeholder, and a local directory that does not exist raises an error.</li>
+<li>Fixed the cache so a file that no longer matches its checksum is downloaded again.</li>
+<li>Changed <code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code> to return lower-case column names, so <code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> finds the weights of the 2023 file (<code>Fe_dom</code>, <code>Fe_fam</code>, <code>Fe_via</code>).</li>
+<li>Changed year errors to use cli.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.1" id="odsp-001">odsp 0.0.1<a class="anchor" aria-label="anchor" href="#odsp-001"></a></h2>
 <p>First working version, consolidating the code previously developed in <code>tidypod</code> into a single, public-facing package.</p>
 <div class="section level3">
 <h3 id="data-access-0-0-1">Data access<a class="anchor" aria-label="anchor" href="#data-access-0-0-1"></a></h3>
-<ul><li>
-<code><a href="../reference/read_od_table.html">read_od_table()</a></code> and <code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code> import the curated, zone-level POD tables. Data is downloaded on first use and cached on disk.</li>
-<li>
-<code><a href="../reference/download_od_table.html">download_od_table()</a></code> and <code><a href="../reference/download_od_table.html">download_od_travel_table()</a></code> pre-fetch and cache the table assets for offline or scripted use, mirroring <code><a href="../reference/download_od_microdata.html">download_od_microdata()</a></code>. Downloads are verified against a bundled checksum manifest.</li>
-<li>
-<code><a href="../reference/read_od_table.html">read_od_table()</a></code> / <code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code> no longer take a <code>cached</code> argument. odsp is now a pure serving layer: the raw-database build pipeline lives in the <a href="https://github.com/viniciusoike/odsp-data" class="external-link">odsp-data</a> repo, so the tables are always read from the cached, downloaded artifacts.</li>
-<li>
-<code><a href="../reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="../reference/read_od_zones.html">read_od_districts()</a></code>, and <code><a href="../reference/read_od_zones.html">read_od_municipalities()</a></code> return the survey boundaries as <code>sf</code> objects.</li>
-<li>
-<code><a href="../reference/list_od_tables.html">list_od_tables()</a></code> and <code><a href="../reference/od_available_years.html">od_available_years()</a></code> describe what is available.</li>
-<li>
-<code>od_dictionary</code> documents the (derived) variables produced by <code><a href="../reference/read_od_table.html">read_od_table()</a></code>.</li>
+<ul><li>Added <code><a href="../reference/read_od_table.html">read_od_table()</a></code> and <code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code>, which import the curated POD tables. Data is downloaded on first use and cached on disk.</li>
+<li>Added <code><a href="../reference/download_od_table.html">download_od_table()</a></code> and <code><a href="../reference/download_od_table.html">download_od_travel_table()</a></code>, which fill the cache before working offline. Downloads are verified against a bundled checksum manifest.</li>
+<li>Removed the <code>cached</code> argument (inherited from tidypod) from <code><a href="../reference/read_od_table.html">read_od_table()</a></code> and <code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code>.</li>
+<li>Added <code><a href="../reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="../reference/read_od_zones.html">read_od_districts()</a></code>, and <code><a href="../reference/read_od_zones.html">read_od_municipalities()</a></code>, which return the survey boundaries as <code>sf</code> objects.</li>
+<li>Added <code><a href="../reference/list_od_tables.html">list_od_tables()</a></code> and <code><a href="../reference/od_available_years.html">od_available_years()</a></code>, which describe what is available.</li>
+<li>Added <code>od_dictionary</code>, which documents the derived variables in <code><a href="../reference/read_od_table.html">read_od_table()</a></code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="microdata-0-0-1">Microdata<a class="anchor" aria-label="anchor" href="#microdata-0-0-1"></a></h3>
-<ul><li>
-<code><a href="../reference/download_od_microdata.html">download_od_microdata()</a></code> downloads the Metrô-SP household-travel microdata directly from the official open-data portal and caches the <code>.sav</code> on disk. The microdata is streamed from the canonical source, not redistributed by odsp.</li>
-<li>
-<code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code> reads the household-travel microdata; with no <code>path</code> it downloads via <code><a href="../reference/download_od_microdata.html">download_od_microdata()</a></code>, or it reads a user-supplied <code>.sav</code>.</li>
-<li>
-<code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> builds a correctly weighted, stratified <code>survey</code> design at the person, household, family, or trip level.</li>
+<ul><li>Added <code><a href="../reference/download_od_microdata.html">download_od_microdata()</a></code>, which downloads the Metrô-SP household-travel microdata from the official open-data portal and caches the <code>.sav</code> on disk. odsp does not re-host the microdata.</li>
+<li>Added <code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code>, which reads the household-travel microdata. With no <code>path</code> it downloads the file via <code><a href="../reference/download_od_microdata.html">download_od_microdata()</a></code>; otherwise it reads a user-supplied <code>.sav</code>.</li>
+<li>Added <code><a href="../reference/od_survey_design.html">od_survey_design()</a></code>, which builds a stratified, weighted <code>survey</code> design at the person, household, family, or trip level.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="caching-0-0-1">Caching<a class="anchor" aria-label="anchor" href="#caching-0-0-1"></a></h3>
-<ul><li>
-<code><a href="../reference/od_cache_dir.html">od_cache_dir()</a></code>, <code><a href="../reference/od_cache_list.html">od_cache_list()</a></code>, and <code><a href="../reference/od_cache_list.html">od_cache_clear()</a></code> manage the on-disk data cache. The cache location (<code>odsp.cache_dir</code>) and data source (<code>odsp.data_url</code>) are configurable via options or environment variables.</li>
+<ul><li>Added <code><a href="../reference/od_cache_dir.html">od_cache_dir()</a></code>, <code><a href="../reference/od_cache_list.html">od_cache_list()</a></code>, and <code><a href="../reference/od_cache_list.html">od_cache_clear()</a></code>, which manage the on-disk data cache. The cache location (<code>odsp.cache_dir</code>) and data source (<code>odsp.data_url</code>) are configurable via options or environment variables.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

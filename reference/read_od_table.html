@@ -64,10 +64,9 @@ with <code><a href="download_od_table.html">download_od_table()</a></code>.</p>
 
 
 <dt id="arg-tables">tables<a class="anchor" aria-label="anchor" href="#arg-tables"></a></dt>
-<dd><p>Which tables to include. Defaults to <code>"all"</code>. See
-<code><a href="list_od_tables.html">list_od_tables()</a></code> for the available table names. <code><a href="read_od_travel_table.html">read_od_travel_table()</a></code>
-honours this; <code>read_od_table()</code> returns the full cached zone table (a single
-wide frame that cannot be subset).</p></dd>
+<dd><p>Travel tables to return: <code>"all"</code> (default) or names of travel
+tables from <code><a href="list_od_tables.html">list_od_tables()</a></code>. Ignored by <code>read_od_table()</code>, which always
+returns the full zone table.</p></dd>
 
 
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
@@ -81,8 +80,8 @@ OD zone.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Note that these tables are <em>curated, derived</em> aggregations: the underlying
-Metro-SP categories are collapsed into editorial groupings (e.g. age into
+    <p>These tables are derived: the underlying Metrô-SP categories are collapsed
+into editorial groupings (e.g. age into
 young/adult/elder, jobs into broad sectors). The exact definitions are
 recorded in <a href="od_dictionary.html">od_dictionary</a>. For the original, unaggregated survey tables use
 the microdata via <code><a href="read_od_microdata.html">read_od_microdata()</a></code>.</p>
@@ -91,11 +90,12 @@ percentages in both. Some values are not comparable across years:</p><ul><li><p>
 is the zone's population in that age group as a share of the whole
 region's population, so the three columns together sum to 100 over all
 zones (about 20.0, 65.5, and 14.5 individually). In 2023 they are
-within-zone shares that sum to 100 in each zone. This is a known 2017
-bug. The age totals (<code>total_young</code>, ...) are comparable.</p></li>
-<li><p>Income has different price bases: 2017 income is the survey value
-multiplied by an IPC-FIPE factor of 1.1609; 2023 income is in nominal
-reais of October 2023.</p></li>
+within-zone shares that sum to 100 in each zone. Use the age totals
+(<code>total_young</code>, ...) to compare years.</p></li>
+<li><p>Income has different price bases. 2017 income is inflated by IPC-FIPE,
+FIPE's consumer price index for the city of São Paulo, from April 2018 to
+January 2021 prices (a factor of 1.1609). 2023 income is in nominal reais
+of October 2023.</p></li>
 <li><p>Zones that Metrô did not survey (parks, airports, campuses, and other
 low-density zones) have <code>0</code> households, population, and income in 2017 and
 <code>NA</code> in 2023.</p></li>

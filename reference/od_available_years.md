@@ -2,7 +2,7 @@
 
 Returns the survey years currently supported by `odsp`. The
 Origin-Destination Survey has been conducted roughly every decade since
-the 1960s; coverage here will expand over time.
+the 1960s.
 
 ## Usage
 

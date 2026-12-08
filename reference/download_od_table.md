@@ -5,10 +5,7 @@ Downloads and caches the pre-built table assets so later calls to
 /
 [`read_od_travel_table()`](https://viniciusoike.github.io/odsp/reference/read_od_travel_table.md)
 run offline. Each download is verified against a bundled checksum
-manifest. This is the explicit counterpart to the automatic download
-those readers perform on first use, and mirrors
-[`download_od_microdata()`](https://viniciusoike.github.io/odsp/reference/download_od_microdata.md)
-for scripted, offline, or air-gapped workflows.
+manifest. Use it to fill the cache before working offline.
 
 ## Usage
 

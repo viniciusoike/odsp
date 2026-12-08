@@ -1,8 +1,8 @@
 # Read the POD household-travel microdata
 
 Reads the Origin-Destination survey microdata from the SPSS (`.sav`)
-file distributed by Metro-SP. The data is returned faithfully (no
-aggregation); pass the result to
+file distributed by Metrô-SP. The data is returned without aggregation.
+Pass the result to
 [`od_survey_design()`](https://viniciusoike.github.io/odsp/reference/od_survey_design.md)
 to build a weighted survey design.
 
@@ -24,13 +24,14 @@ read_od_microdata(path = NULL, year = 2017, labelled = TRUE)
 
   Survey year. See
   [`od_available_years()`](https://viniciusoike.github.io/odsp/reference/od_available_years.md)
-  for supported values.
+  for supported values. Only 2017 can be downloaded; for 2023, pass the
+  `.sav` file with `path`.
 
 - labelled:
 
-  If `TRUE` (default), convert SPSS labelled columns to factors with
+  If `TRUE` (default), convert columns to factors with
   ASCII-transliterated labels. Identifier, weight, income, quantity,
-  age, and zone columns are left numeric.
+  age, zone, and coordinate columns stay numeric.
 
 ## Value
 
@@ -40,7 +41,7 @@ every survey year.
 
 ## Details
 
-If `path` is `NULL` (default), the microdata is downloaded from Metro-SP
+If `path` is `NULL` (default), the microdata is downloaded from Metrô-SP
 and cached via
 [`download_od_microdata()`](https://viniciusoike.github.io/odsp/reference/download_od_microdata.md).
 Pass a `path` to read a `.sav` file you have already downloaded

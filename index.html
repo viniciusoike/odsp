@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Access the São Paulo Origin-Destination Survey">
-<meta name="description" content="Download, import, and work with data from the São Paulo Origin-Destination Survey (Pesquisa Origem-Destino), conducted by Metrô-SP. Provides tidy access to the survey's aggregated tables and spatial boundaries (zones, districts, and municipalities), with helpers for reading the household travel microdata into survey designs.">
-<meta property="og:description" content="Download, import, and work with data from the São Paulo Origin-Destination Survey (Pesquisa Origem-Destino), conducted by Metrô-SP. Provides tidy access to the survey's aggregated tables and spatial boundaries (zones, districts, and municipalities), with helpers for reading the household travel microdata into survey designs.">
+<meta name="description" content="Download, import, and work with data from the São Paulo Origin-Destination Survey (Pesquisa Origem-Destino), conducted by Metrô-SP. Provides tidy access to the survey's aggregated tables and spatial boundaries (zones, districts, and municipalities), with helpers for reading the household-travel microdata into survey designs.">
+<meta property="og:description" content="Download, import, and work with data from the São Paulo Origin-Destination Survey (Pesquisa Origem-Destino), conducted by Metrô-SP. Provides tidy access to the survey's aggregated tables and spatial boundaries (zones, districts, and municipalities), with helpers for reading the household-travel microdata into survey designs.">
 <meta property="og:image" content="https://viniciusoike.github.io/odsp/logo.png">
 </head>
 <body>
@@ -63,18 +63,18 @@
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
 <p>Documentation: <a href="https://viniciusoike.github.io/odsp/" class="uri">https://viniciusoike.github.io/odsp/</a></p>
-<p><code>odsp</code> provides tidy access to the <strong>São Paulo Origin-Destination Survey</strong> (<em>Pesquisa Origem-Destino</em>), conducted by Metrô-SP. It exposes three layers of data:</p>
+<p><code>odsp</code> provides tidy access to the <strong>São Paulo Origin-Destination Survey</strong> (<em>Pesquisa Origem-Destino</em>, POD), conducted by Metrô-SP. It has three layers of data.</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Aggregated tables</strong> — curated, zone-level summaries (population, demographics, education, income, cars, jobs, and travel) via <code><a href="reference/read_od_table.html">read_od_table()</a></code> and <code><a href="reference/read_od_travel_table.html">read_od_travel_table()</a></code>.</li>
+<code><a href="reference/read_od_table.html">read_od_table()</a></code> and <code><a href="reference/read_od_travel_table.html">read_od_travel_table()</a></code> return curated summaries by zone and by trip: population, demographics, education, income, cars, jobs, and travel.</li>
 <li>
-<strong>Spatial boundaries</strong> — OD zones, districts, and municipalities as <code>sf</code> objects via <code><a href="reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="reference/read_od_zones.html">read_od_districts()</a></code>, <code><a href="reference/read_od_zones.html">read_od_municipalities()</a></code>.</li>
+<code><a href="reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="reference/read_od_zones.html">read_od_districts()</a></code>, and <code><a href="reference/read_od_zones.html">read_od_municipalities()</a></code> return the survey boundaries as <code>sf</code> objects.</li>
 <li>
-<strong>Microdata + survey designs</strong> — read the household-travel microdata and build correctly weighted <code>survey</code> designs via <code><a href="reference/read_od_microdata.html">read_od_microdata()</a></code> and <code><a href="reference/od_survey_design.html">od_survey_design()</a></code>.</li>
+<code><a href="reference/read_od_microdata.html">read_od_microdata()</a></code> reads the household-travel microdata, and <code><a href="reference/od_survey_design.html">od_survey_design()</a></code> builds a <code>survey</code> design with the expansion weights and strata of each level.</li>
 </ol>
 <p>The aggregated tables are <em>derived</em> (editorial groupings built on the original Metrô-SP categories); their definitions are documented in <code>od_dictionary</code>. For the original, unaggregated data, use the microdata.</p>
-<p>Tabular data is downloaded on first use and cached on disk (see <code><a href="reference/od_cache_dir.html">od_cache_dir()</a></code>), so later calls are offline and fast.</p>
-<p>Two survey years are available, 2017 and 2023. The 2023 wave has zone tables and boundaries with the same columns as 2017; its travel tables are not available yet.</p>
+<p>Tables, the 2023 boundaries, and the microdata are downloaded on first use and cached on disk (see <code><a href="reference/od_cache_dir.html">od_cache_dir()</a></code>), so later calls work offline.</p>
+<p>Two survey years are available, 2017 and 2023. 2023 has zone tables and boundaries with the same columns as 2017. Travel tables and the microdata download cover 2017 only.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>

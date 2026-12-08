@@ -1,8 +1,8 @@
 # List available POD tables
 
-Returns a catalogue of the tables that can be requested via
+Lists the zone tables, which
 [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md)
-and
+always returns together, and the travel tables, which you can select in
 [`read_od_travel_table()`](https://viniciusoike.github.io/odsp/reference/read_od_travel_table.md).
 
 ## Usage

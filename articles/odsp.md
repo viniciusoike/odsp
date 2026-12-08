@@ -1,23 +1,25 @@
 # Getting started with odsp
 
 `odsp` provides tidy access to the **São Paulo Origin-Destination
-Survey** (*Pesquisa Origem-Destino*, “POD”), conducted roughly every
-decade by Metrô-SP. The package exposes the survey through three layers:
+Survey** (*Pesquisa Origem-Destino*, POD), conducted roughly every
+decade by Metrô-SP. The package covers three layers of the survey.
 
-1.  **Aggregated tables** — curated, zone-level summaries.
-2.  **Spatial boundaries** — OD zones, districts, and municipalities as
+1.  Aggregated tables are curated summaries by zone and by trip.
+2.  Spatial boundaries are OD zones, districts, and municipalities as
     `sf` objects.
-3.  **Microdata + survey designs** — read the household-travel microdata
-    and build correctly weighted `survey` designs.
+3.  Microdata is the household-travel survey file, which
+    [`od_survey_design()`](https://viniciusoike.github.io/odsp/reference/od_survey_design.md)
+    turns into a `survey` design with the expansion weights and strata
+    of each level.
 
 ``` r
 
 library(odsp)
 ```
 
-Every reader takes a `year` argument. The 2017 and 2023 waves are
-available; 2023 has zone tables and boundaries, but no travel tables
-yet.
+Every reader takes a `year` argument, and two survey years are
+available. 2023 has zone tables and boundaries. Travel tables and the
+microdata download cover 2017 only.
 
 ``` r
 
@@ -28,8 +30,10 @@ od_available_years()
 ## Discovering what’s available
 
 [`list_od_tables()`](https://viniciusoike.github.io/odsp/reference/list_od_tables.md)
-catalogues the aggregated tables you can request, split into zone-level
-and travel-level tables.
+lists the zone tables, which
+[`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md)
+always returns together, and the travel tables, which you can select in
+[`read_od_travel_table()`](https://viniciusoike.github.io/odsp/reference/read_od_travel_table.md).
 
 ``` r
 
@@ -55,9 +59,8 @@ list_od_tables()
 
 [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md)
 returns the zone-level tables (population, demographics, education,
-income, cars, jobs). The data is **downloaded on first use and cached on
-disk**, so subsequent calls are offline and fast (see
-[Caching](#caching) below).
+income, cars, jobs). The data is downloaded on first use and cached on
+disk, so later calls work offline (see [Caching](#caching) below).
 
 ``` r
 
@@ -66,32 +69,31 @@ pod <- read_od_table()
 
 # Return an sf object joined to the zone geometry
 pod_sf <- read_od_table(geo = TRUE)
-
-# Request only some tables
-read_od_table(tables = c("income", "jobs"))
 ```
 
 Travel-level tables (trip motive, transport mode, origin-destination
 flows, and travel time) come from
 [`read_od_travel_table()`](https://viniciusoike.github.io/odsp/reference/read_od_travel_table.md),
-which returns a named list:
+which returns a named list.
 
 ``` r
 
 travel <- read_od_travel_table()
 names(travel)
-travel$mode
+travel$travel_mode
+
+# Request only some tables
+read_od_travel_table(tables = c("mode", "od"))
 ```
 
-### Faithful vs. derived
+### Derived tables and original data
 
 The tables returned by
 [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md)
 are *editorial aggregations*: the underlying Metrô-SP categories are
 collapsed into broader groupings (age into young/adult/elder, jobs into
 broad sectors, income into bands, and so on). These definitions are the
-package author’s, not Metrô’s. They are documented in the bundled
-`od_dictionary`:
+package author’s, and the bundled `od_dictionary` documents them.
 
 ``` r
 
@@ -112,9 +114,9 @@ When you need the original, unaggregated source, use the microdata
 
 ## Spatial boundaries
 
-The survey boundaries are bundled with the package, so they are
-available offline. There are 517 zones, 134 districts, and 39
-municipalities, all in EPSG:4326.
+The 2017 boundaries are bundled with the package, so they work offline:
+517 zones, 134 districts, and 39 municipalities, in EPSG:4326. The 2023
+boundaries (527 zones) are downloaded on first use.
 
 ``` r
 
@@ -158,22 +160,22 @@ plot(sf::st_geometry(districts))
 ![Map of the 134 POD districts in the São Paulo metropolitan
 region.](odsp_files/figure-html/plot-districts-1.png)
 
-Because the tables and boundaries share zone codes, joining them is
-straightforward — or you can let `read_od_table(geo = TRUE)` do the join
-for you.
+Tables and boundaries of the same year share zone codes, so you can join
+them, or let `read_od_table(geo = TRUE)` do it. Zone codes differ
+between survey years.
 
 ## Microdata and survey designs
 
-The household-travel microdata is distributed by Metrô-SP under its own
-terms, so `odsp` does **not** redistribute it. Download the SPSS
-(`.sav`) file from <https://www.metro.sp.gov.br/pesquisa-od/> and point
+Metrô-SP distributes the household-travel microdata under its own terms,
+so `odsp` does not re-host it.
 [`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md)
-at it.
+downloads the SPSS (`.sav`) file from Metrô’s open-data portal and
+caches it. To read a file you already have, such as the 2023 microdata,
+pass its path.
 [`od_survey_design()`](https://viniciusoike.github.io/odsp/reference/od_survey_design.md)
 then wraps
 [`survey::svydesign()`](https://rdrr.io/pkg/survey/man/svydesign.html)
-with the correct expansion weights and strata for the level you want to
-analyse.
+with the expansion weights and strata of the level you want to analyse.
 
 ``` r
 
@@ -183,7 +185,7 @@ od_microdata_levels()
 
 ``` r
 
-md <- read_od_microdata("OD_2017_v1.sav")
+md <- read_od_microdata()
 
 # Build a weighted, zone-stratified design at the person level
 design <- od_survey_design(md, level = "person")
@@ -193,15 +195,15 @@ survey::svymean(~idade, design, na.rm = TRUE)
 survey::svytotal(~fe_pess, design)
 ```
 
-The microdata is the canonical, faithful source: no aggregation is
-applied, so you can build your own groupings instead of the derived ones
-in
+The microdata is unaggregated, so you can build your own groupings
+instead of the derived ones in
 [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md).
 
 ## Caching
 
-Tabular data is cached under a standard per-user cache directory. You
-can inspect, relocate, or clear it:
+Tables, the 2023 boundaries, and the microdata are cached under a
+standard per-user cache directory. You can inspect, relocate, or clear
+it.
 
 ``` r
 

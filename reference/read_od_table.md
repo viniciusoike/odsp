@@ -27,12 +27,11 @@ read_od_table(year = 2017, geo = FALSE, tables = "all", refresh = FALSE)
 
 - tables:
 
-  Which tables to include. Defaults to `"all"`. See
-  [`list_od_tables()`](https://viniciusoike.github.io/odsp/reference/list_od_tables.md)
-  for the available table names.
-  [`read_od_travel_table()`](https://viniciusoike.github.io/odsp/reference/read_od_travel_table.md)
-  honours this; `read_od_table()` returns the full cached zone table (a
-  single wide frame that cannot be subset).
+  Travel tables to return: `"all"` (default) or names of travel tables
+  from
+  [`list_od_tables()`](https://viniciusoike.github.io/odsp/reference/list_od_tables.md).
+  Ignored by `read_od_table()`, which always returns the full zone
+  table.
 
 - refresh:
 
@@ -45,10 +44,9 @@ an `sf` object with one row per OD zone.
 
 ## Details
 
-Note that these tables are *curated, derived* aggregations: the
-underlying Metro-SP categories are collapsed into editorial groupings
-(e.g. age into young/adult/elder, jobs into broad sectors). The exact
-definitions are recorded in
+These tables are derived: the underlying Metrô-SP categories are
+collapsed into editorial groupings (e.g. age into young/adult/elder,
+jobs into broad sectors). The exact definitions are recorded in
 [od_dictionary](https://viniciusoike.github.io/odsp/reference/od_dictionary.md).
 For the original, unaggregated survey tables use the microdata via
 [`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md).
@@ -60,11 +58,12 @@ percentages in both. Some values are not comparable across years:
   each is the zone's population in that age group as a share of the
   whole region's population, so the three columns together sum to 100
   over all zones (about 20.0, 65.5, and 14.5 individually). In 2023 they
-  are within-zone shares that sum to 100 in each zone. This is a known
-  2017 bug. The age totals (`total_young`, ...) are comparable.
+  are within-zone shares that sum to 100 in each zone. Use the age
+  totals (`total_young`, ...) to compare years.
 
-- Income has different price bases: 2017 income is the survey value
-  multiplied by an IPC-FIPE factor of 1.1609; 2023 income is in nominal
+- Income has different price bases. 2017 income is inflated by IPC-FIPE,
+  FIPE's consumer price index for the city of São Paulo, from April 2018
+  to January 2021 prices (a factor of 1.1609). 2023 income is in nominal
   reais of October 2023.
 
 - Zones that Metrô did not survey (parks, airports, campuses, and other

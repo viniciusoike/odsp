@@ -65,33 +65,30 @@
     
 <p><code>odsp</code> provides tidy access to the <strong>São Paulo
 Origin-Destination Survey</strong> (<em>Pesquisa Origem-Destino</em>,
-“POD”), conducted roughly every decade by Metrô-SP. The package exposes
-the survey through three layers:</p>
+POD), conducted roughly every decade by Metrô-SP. The package covers
+three layers of the survey.</p>
 <ol style="list-style-type: decimal">
-<li>
-<strong>Aggregated tables</strong> — curated, zone-level
-summaries.</li>
-<li>
-<strong>Spatial boundaries</strong> — OD zones, districts, and
-municipalities as <code>sf</code> objects.</li>
-<li>
-<strong>Microdata + survey designs</strong> — read the
-household-travel microdata and build correctly weighted
-<code>survey</code> designs.</li>
+<li>Aggregated tables are curated summaries by zone and by trip.</li>
+<li>Spatial boundaries are OD zones, districts, and municipalities as
+<code>sf</code> objects.</li>
+<li>Microdata is the household-travel survey file, which
+<code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> turns into a <code>survey</code> design
+with the expansion weights and strata of each level.</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/viniciusoike/odsp" class="external-link">odsp</a></span><span class="op">)</span></span></code></pre></div>
-<p>Every reader takes a <code>year</code> argument. The 2017 and 2023
-waves are available; 2023 has zone tables and boundaries, but no travel
-tables yet.</p>
+<p>Every reader takes a <code>year</code> argument, and two survey years
+are available. 2023 has zone tables and boundaries. Travel tables and
+the microdata download cover 2017 only.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/od_available_years.html">od_available_years</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2017 2023</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="discovering-whats-available">Discovering what’s available<a class="anchor" aria-label="anchor" href="#discovering-whats-available"></a>
 </h2>
-<p><code><a href="../reference/list_od_tables.html">list_od_tables()</a></code> catalogues the aggregated tables you
-can request, split into zone-level and travel-level tables.</p>
+<p><code><a href="../reference/list_od_tables.html">list_od_tables()</a></code> lists the zone tables, which
+<code><a href="../reference/read_od_table.html">read_od_table()</a></code> always returns together, and the travel
+tables, which you can select in <code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/list_od_tables.html">list_od_tables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 3</span></span></span>
@@ -115,33 +112,32 @@ can request, split into zone-level and travel-level tables.</p>
 </h2>
 <p><code><a href="../reference/read_od_table.html">read_od_table()</a></code> returns the zone-level tables
 (population, demographics, education, income, cars, jobs). The data is
-<strong>downloaded on first use and cached on disk</strong>, so
-subsequent calls are offline and fast (see <a href="#caching">Caching</a> below).</p>
+downloaded on first use and cached on disk, so later calls work offline
+(see <a href="#caching">Caching</a> below).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># One row per OD zone</span></span>
 <span><span class="va">pod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_table.html">read_od_table</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Return an sf object joined to the zone geometry</span></span>
-<span><span class="va">pod_sf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_table.html">read_od_table</a></span><span class="op">(</span>geo <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Request only some tables</span></span>
-<span><span class="fu"><a href="../reference/read_od_table.html">read_od_table</a></span><span class="op">(</span>tables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"income"</span>, <span class="st">"jobs"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">pod_sf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_table.html">read_od_table</a></span><span class="op">(</span>geo <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Travel-level tables (trip motive, transport mode, origin-destination
 flows, and travel time) come from <code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code>,
-which returns a named list:</p>
+which returns a named list.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">travel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_travel_table.html">read_od_travel_table</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">travel</span><span class="op">)</span></span>
-<span><span class="va">travel</span><span class="op">$</span><span class="va">mode</span></span></code></pre></div>
+<span><span class="va">travel</span><span class="op">$</span><span class="va">travel_mode</span></span>
+<span></span>
+<span><span class="co"># Request only some tables</span></span>
+<span><span class="fu"><a href="../reference/read_od_travel_table.html">read_od_travel_table</a></span><span class="op">(</span>tables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mode"</span>, <span class="st">"od"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="faithful-vs--derived">Faithful vs. derived<a class="anchor" aria-label="anchor" href="#faithful-vs--derived"></a>
+<h3 id="derived-tables-and-original-data">Derived tables and original data<a class="anchor" aria-label="anchor" href="#derived-tables-and-original-data"></a>
 </h3>
 <p>The tables returned by <code><a href="../reference/read_od_table.html">read_od_table()</a></code> are <em>editorial
 aggregations</em>: the underlying Metrô-SP categories are collapsed into
 broader groupings (age into young/adult/elder, jobs into broad sectors,
 income into bands, and so on). These definitions are the package
-author’s, not Metrô’s. They are documented in the bundled
-<code>od_dictionary</code>:</p>
+author’s, and the bundled <code>od_dictionary</code> documents them.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">od_dictionary</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
@@ -160,9 +156,9 @@ author’s, not Metrô’s. They are documented in the bundled
 <div class="section level2">
 <h2 id="spatial-boundaries">Spatial boundaries<a class="anchor" aria-label="anchor" href="#spatial-boundaries"></a>
 </h2>
-<p>The survey boundaries are bundled with the package, so they are
-available offline. There are 517 zones, 134 districts, and 39
-municipalities, all in EPSG:4326.</p>
+<p>The 2017 boundaries are bundled with the package, so they work
+offline: 517 zones, 134 districts, and 39 municipalities, in EPSG:4326.
+The 2023 boundaries (527 zones) are downloaded on first use.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">districts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_zones.html">read_od_districts</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">districts</span></span>
@@ -197,24 +193,26 @@ municipalities, all in EPSG:4326.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">districts</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="odsp_files/figure-html/plot-districts-1.png" class="r-plt" alt="Map of the 134 POD districts in the São Paulo metropolitan region." width="700"></p>
-<p>Because the tables and boundaries share zone codes, joining them is
-straightforward — or you can let <code>read_od_table(geo = TRUE)</code>
-do the join for you.</p>
+<p>Tables and boundaries of the same year share zone codes, so you can
+join them, or let <code>read_od_table(geo = TRUE)</code> do it. Zone
+codes differ between survey years.</p>
 </div>
 <div class="section level2">
 <h2 id="microdata-and-survey-designs">Microdata and survey designs<a class="anchor" aria-label="anchor" href="#microdata-and-survey-designs"></a>
 </h2>
-<p>The household-travel microdata is distributed by Metrô-SP under its
-own terms, so <code>odsp</code> does <strong>not</strong> redistribute
-it. Download the SPSS (<code>.sav</code>) file from <a href="https://www.metro.sp.gov.br/pesquisa-od/" class="external-link uri">https://www.metro.sp.gov.br/pesquisa-od/</a> and point
-<code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code> at it. <code><a href="../reference/od_survey_design.html">od_survey_design()</a></code>
-then wraps <code><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">survey::svydesign()</a></code> with the correct expansion
-weights and strata for the level you want to analyse.</p>
+<p>Metrô-SP distributes the household-travel microdata under its own
+terms, so <code>odsp</code> does not re-host it.
+<code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code> downloads the SPSS (<code>.sav</code>)
+file from Metrô’s open-data portal and caches it. To read a file you
+already have, such as the 2023 microdata, pass its path.
+<code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> then wraps
+<code><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">survey::svydesign()</a></code> with the expansion weights and strata
+of the level you want to analyse.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/od_microdata_levels.html">od_microdata_levels</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "person"    "household" "family"    "trip"</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_microdata.html">read_od_microdata</a></span><span class="op">(</span><span class="st">"OD_2017_v1.sav"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_microdata.html">read_od_microdata</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Build a weighted, zone-stratified design at the person level</span></span>
 <span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/od_survey_design.html">od_survey_design</a></span><span class="op">(</span><span class="va">md</span>, level <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span></span>
@@ -222,15 +220,15 @@ weights and strata for the level you want to analyse.</p>
 <span><span class="co"># Estimate population quantities with the survey package</span></span>
 <span><span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">svymean</a></span><span class="op">(</span><span class="op">~</span><span class="va">idade</span>, <span class="va">design</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">svytotal</a></span><span class="op">(</span><span class="op">~</span><span class="va">fe_pess</span>, <span class="va">design</span><span class="op">)</span></span></code></pre></div>
-<p>The microdata is the canonical, faithful source: no aggregation is
-applied, so you can build your own groupings instead of the derived ones
-in <code><a href="../reference/read_od_table.html">read_od_table()</a></code>.</p>
+<p>The microdata is unaggregated, so you can build your own groupings
+instead of the derived ones in <code><a href="../reference/read_od_table.html">read_od_table()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>
 </h2>
-<p>Tabular data is cached under a standard per-user cache directory. You
-can inspect, relocate, or clear it:</p>
+<p>Tables, the 2023 boundaries, and the microdata are cached under a
+standard per-user cache directory. You can inspect, relocate, or clear
+it.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/od_cache_dir.html">od_cache_dir</a></span><span class="op">(</span><span class="op">)</span>    <span class="co"># where data is stored</span></span>
 <span><span class="fu"><a href="../reference/od_cache_list.html">od_cache_list</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># files currently cached</span></span>

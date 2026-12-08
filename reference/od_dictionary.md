@@ -2,9 +2,8 @@
 
 A dictionary for the variables returned by
 [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md).
-Most variables are *derived* aggregations built on top of the original
-Metro-SP tables, so this dictionary is the canonical record of those
-editorial definitions.
+Most variables are *derived* from the original Metrô-SP tables, and the
+dictionary records how.
 
 ## Usage
 
@@ -16,7 +15,7 @@ od_dictionary
 
 ### `od_dictionary`
 
-A `tibble` with 56 rows and 5 columns:
+A `tibble` with one row per variable and 5 columns.
 
 - variable:
 
@@ -38,7 +37,7 @@ A `tibble` with 56 rows and 5 columns:
 
 - highlighted:
 
-  Logical flag for the headline variables surfaced in the dashboard.
+  Logical; `TRUE` for the main variables.
 
 ## Source
 
@@ -47,7 +46,9 @@ A `tibble` with 56 rows and 5 columns:
 ## Details
 
 Income variables (`income_avg`, `income_pc`, `income_med`) have
-different price bases by year: 2017 values are multiplied by an IPC-FIPE
-factor of 1.1609, and 2023 values are nominal reais of October 2023. See
+different price bases by year. 2017 values are inflated by IPC-FIPE,
+FIPE's consumer price index for the city of São Paulo, from April 2018
+to January 2021 prices (a factor of 1.1609). 2023 values are nominal
+reais of October 2023. See
 [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md)
 for the other differences between years.
