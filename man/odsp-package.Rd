@@ -6,7 +6,7 @@
 \alias{odsp-package}
 \title{odsp: Access the 'São Paulo' Origin-Destination Survey}
 \description{
-Download, import, and work with data from the 'São Paulo' Origin-Destination Survey ('Pesquisa Origem-Destino'), conducted by 'Metro-SP'. Provides tidy access to the survey's aggregated tables and spatial boundaries (zones, districts, and municipalities), with helpers for reading the household travel microdata into survey designs.
+Download, import, and work with data from the 'São Paulo' Origin-Destination Survey ('Pesquisa Origem-Destino'), conducted by 'Metrô-SP'. Provides tidy access to the survey's aggregated tables and spatial boundaries (zones, districts, and municipalities), with helpers for reading the household travel microdata into survey designs.
 }
 \seealso{
 Useful links:
