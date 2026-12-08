@@ -2,6 +2,8 @@
 
 ## Overview
 
+Documentation: <https://viniciusoike.github.io/odsp/>
+
 `odsp` provides tidy access to the **São Paulo Origin-Destination
 Survey** (*Pesquisa Origem-Destino*), conducted by Metrô-SP. It exposes
 three layers of data:
@@ -76,8 +78,8 @@ zones_2023 <- read_od_zones(2023)
 # Variable dictionary for the aggregated tables
 od_dictionary
 
-# Microdata + survey design (point at your own Metrô .sav download)
-md <- read_od_microdata("OD_2017_v1.sav")
+# Microdata + survey design (downloaded from Metrô and cached on first use)
+md <- read_od_microdata()
 design <- od_survey_design(md, level = "person")
 survey::svymean(~idade, design, na.rm = TRUE)
 ```
@@ -85,10 +87,14 @@ survey::svymean(~idade, design, na.rm = TRUE)
 ## Data source
 
 The survey is published by Metrô-SP at
-<https://www.metro.sp.gov.br/pesquisa-od/>. `odsp` redistributes the
-curated aggregated tables and boundaries, but **not** the raw microdata
-— download that yourself and pass the file path to
-[`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md).
+<https://www.metro.sp.gov.br/pesquisa-od/>. `odsp` serves the curated
+aggregated tables and boundaries. The microdata comes straight from
+Metrô’s open-data portal:
+[`download_od_microdata()`](https://viniciusoike.github.io/odsp/reference/download_od_microdata.md)
+fetches and caches it, and
+[`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md)
+calls it when you pass no `path`. To read a `.sav` you already have,
+pass its path.
 
 The tables come from the `data-2017` and `data-2023` releases of
 [odsp-data](https://github.com/viniciusoike/odsp-data). To read them

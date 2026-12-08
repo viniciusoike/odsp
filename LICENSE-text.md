@@ -1,4 +1,4 @@
 # License
 
     YEAR: 2025
-    COPYRIGHT HOLDER: odsp authors
+    COPYRIGHT HOLDER: Vinicius Oike
