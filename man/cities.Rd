@@ -3,15 +3,15 @@
 \docType{data}
 \name{cities}
 \alias{cities}
-\title{POD Cities shape file}
+\title{POD municipalities (2017)}
 \format{
 \subsection{\code{cities}}{
 
-A \code{sf} data.frame with 39 rows and 4 columns.
+An \code{sf} data frame with 39 rows and 4 columns.
 \describe{
-\item{code_muni}{Numeric code identifying each city.}
-\item{name_muni}{Name of the city.}
-\item{code_muni_ibge}{7-digit numeric code from IBGE.}
+\item{code_muni}{Numeric code identifying each municipality.}
+\item{name_muni}{Name of the municipality.}
+\item{code_muni_ibge}{7-digit code from IBGE, Brazil's statistics office.}
 \item{area_ha}{Area of the polygon in hectares (ha).}
 }
 }
@@ -23,6 +23,7 @@ A \code{sf} data.frame with 39 rows and 4 columns.
 cities
 }
 \description{
-A spatial \code{sf} object with the city borders of all POD cities.
+An \code{sf} object with the borders of the municipalities in the 2017 survey.
+\code{\link[=read_od_municipalities]{read_od_municipalities()}} also returns the 2023 borders.
 }
 \keyword{datasets}

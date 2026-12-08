@@ -10,11 +10,12 @@ read_od_microdata(path = NULL, year = 2017, labelled = TRUE)
 \item{path}{Path to the POD microdata \code{.sav} file. If \code{NULL} (default), the
 file is downloaded and cached via \code{\link[=download_od_microdata]{download_od_microdata()}}.}
 
-\item{year}{Survey year. See \code{\link[=od_available_years]{od_available_years()}} for supported values.}
+\item{year}{Survey year. See \code{\link[=od_available_years]{od_available_years()}} for supported values.
+Only 2017 can be downloaded; for 2023, pass the \code{.sav} file with \code{path}.}
 
-\item{labelled}{If \code{TRUE} (default), convert SPSS labelled columns to factors
-with ASCII-transliterated labels. Identifier, weight, income, quantity, age,
-and zone columns are left numeric.}
+\item{labelled}{If \code{TRUE} (default), convert columns to factors with
+ASCII-transliterated labels. Identifier, weight, income, quantity, age,
+zone, and coordinate columns stay numeric.}
 }
 \value{
 A \link[tibble:tibble]{tibble} of microdata, one row per trip record,
@@ -22,11 +23,11 @@ with lower-case column names in every survey year.
 }
 \description{
 Reads the Origin-Destination survey microdata from the SPSS (\code{.sav}) file
-distributed by Metro-SP. The data is returned faithfully (no aggregation);
-pass the result to \code{\link[=od_survey_design]{od_survey_design()}} to build a weighted survey design.
+distributed by Metrô-SP. The data is returned without aggregation. Pass the
+result to \code{\link[=od_survey_design]{od_survey_design()}} to build a weighted survey design.
 }
 \details{
-If \code{path} is \code{NULL} (default), the microdata is downloaded from Metro-SP and
+If \code{path} is \code{NULL} (default), the microdata is downloaded from Metrô-SP and
 cached via \code{\link[=download_od_microdata]{download_od_microdata()}}. Pass a \code{path} to read a \code{.sav} file you
 have already downloaded yourself.
 }

@@ -10,29 +10,28 @@
 Documentation: <https://viniciusoike.github.io/odsp/>
 
 `odsp` provides tidy access to the **São Paulo Origin-Destination Survey**
-(*Pesquisa Origem-Destino*), conducted by Metrô-SP. It exposes three layers of
-data:
+(*Pesquisa Origem-Destino*, POD), conducted by Metrô-SP. It has three layers
+of data.
 
-1. **Aggregated tables** — curated, zone-level summaries (population,
-   demographics, education, income, cars, jobs, and travel) via
-   `read_od_table()` and `read_od_travel_table()`.
-2. **Spatial boundaries** — OD zones, districts, and municipalities as `sf`
-   objects via `read_od_zones()`, `read_od_districts()`,
-   `read_od_municipalities()`.
-3. **Microdata + survey designs** — read the household-travel microdata and
-   build correctly weighted `survey` designs via `read_od_microdata()` and
-   `od_survey_design()`.
+1. `read_od_table()` and `read_od_travel_table()` return curated summaries by
+   zone and by trip: population, demographics, education, income, cars, jobs,
+   and travel.
+2. `read_od_zones()`, `read_od_districts()`, and `read_od_municipalities()`
+   return the survey boundaries as `sf` objects.
+3. `read_od_microdata()` reads the household-travel microdata, and
+   `od_survey_design()` builds a `survey` design with the expansion weights and
+   strata of each level.
 
 The aggregated tables are *derived* (editorial groupings built on the original
 Metrô-SP categories); their definitions are documented in `od_dictionary`. For
 the original, unaggregated data, use the microdata.
 
-Tabular data is downloaded on first use and cached on disk (see
-`od_cache_dir()`), so later calls are offline and fast.
+Tables, the 2023 boundaries, and the microdata are downloaded on first use and
+cached on disk (see `od_cache_dir()`), so later calls work offline.
 
-Two survey years are available, 2017 and 2023. The 2023 wave has zone tables
-and boundaries with the same columns as 2017; its travel tables are not
-available yet.
+Two survey years are available, 2017 and 2023. 2023 has zone tables and
+boundaries with the same columns as 2017. Travel tables and the microdata
+download cover 2017 only.
 
 ## Installation
 

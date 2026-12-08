@@ -16,14 +16,14 @@ od_survey_design(data, level = c("person", "household", "family", "trip"))
 A \code{\link[survey:svydesign]{survey::svydesign()}} object.
 }
 \description{
-Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with the correct expansion weights and strata for
+Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with the expansion weights and strata of
 the requested analysis level. The POD design is stratified by survey zone
 (\code{zona}); person, household, and family levels are de-duplicated to one record
 per unit before weighting, while the trip level keeps every trip record.
 }
 \examples{
 \dontrun{
-md <- read_od_microdata("OD_2017_v1.sav")
+md <- read_od_microdata()
 design <- od_survey_design(md, level = "household")
 survey::svymean(~idade, design, na.rm = TRUE)
 }

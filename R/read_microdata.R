@@ -42,19 +42,22 @@ od_microdata_url <- function(year) {
   )
 }
 
-#' Download the POD household-travel microdata from Metro-SP
+#' Download the POD household-travel microdata from Metrô-SP
 #'
 #' Downloads the official Origin-Destination survey microdata directly from
-#' Metro-SP's open-data portal and returns the path to the extracted SPSS
+#' Metrô-SP's open-data portal and returns the path to the extracted SPSS
 #' (`.sav`) file, cached on disk (see [od_cache_dir()]). Subsequent calls reuse
 #' the cache unless `refresh = TRUE`.
 #'
-#' odsp does not redistribute the microdata: it is downloaded from the canonical
-#' source (<https://transparencia.metrosp.com.br/dataset/pesquisa-origem-e-destino>).
-#' Pass the returned path to [read_od_microdata()], or simply call
-#' [read_od_microdata()] with no `path` to download and read in one step.
+#' odsp downloads the microdata from Metrô-SP's portal
+#' (<https://transparencia.metrosp.com.br/dataset/pesquisa-origem-e-destino>)
+#' and does not re-host it. Pass the returned path to [read_od_microdata()], or
+#' call [read_od_microdata()] with no `path` to download and read in one step.
+#' To download from another location, set the `odsp.microdata_url` option or
+#' the `ODSP_MICRODATA_URL` environment variable to the URL of the zip file.
 #'
-#' @param year Survey year. See [od_available_years()] for supported values.
+#' @param year Survey year. Only 2017 can be downloaded; for 2023, pass the
+#'   `.sav` file to [read_od_microdata()] with `path`.
 #' @param refresh If `TRUE`, re-download even when a cached copy exists.
 #' @param quiet If `TRUE`, suppress the download progress message.
 #'
@@ -145,19 +148,20 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
 #' Read the POD household-travel microdata
 #'
 #' Reads the Origin-Destination survey microdata from the SPSS (`.sav`) file
-#' distributed by Metro-SP. The data is returned faithfully (no aggregation);
-#' pass the result to [od_survey_design()] to build a weighted survey design.
+#' distributed by Metrô-SP. The data is returned without aggregation. Pass the
+#' result to [od_survey_design()] to build a weighted survey design.
 #'
-#' If `path` is `NULL` (default), the microdata is downloaded from Metro-SP and
+#' If `path` is `NULL` (default), the microdata is downloaded from Metrô-SP and
 #' cached via [download_od_microdata()]. Pass a `path` to read a `.sav` file you
 #' have already downloaded yourself.
 #'
 #' @param path Path to the POD microdata `.sav` file. If `NULL` (default), the
 #'   file is downloaded and cached via [download_od_microdata()].
 #' @param year Survey year. See [od_available_years()] for supported values.
-#' @param labelled If `TRUE` (default), convert SPSS labelled columns to factors
-#'   with ASCII-transliterated labels. Identifier, weight, income, quantity, age,
-#'   and zone columns are left numeric.
+#'   Only 2017 can be downloaded; for 2023, pass the `.sav` file with `path`.
+#' @param labelled If `TRUE` (default), convert columns to factors with
+#'   ASCII-transliterated labels. Identifier, weight, income, quantity, age,
+#'   zone, and coordinate columns stay numeric.
 #'
 #' @return A [tibble][tibble::tibble] of microdata, one row per trip record,
 #'   with lower-case column names in every survey year.
@@ -219,7 +223,7 @@ labelled_ascii <- function(x) {
 
 #' Build a survey design from POD microdata
 #'
-#' Wraps [survey::svydesign()] with the correct expansion weights and strata for
+#' Wraps [survey::svydesign()] with the expansion weights and strata of
 #' the requested analysis level. The POD design is stratified by survey zone
 #' (`zona`); person, household, and family levels are de-duplicated to one record
 #' per unit before weighting, while the trip level keeps every trip record.
@@ -234,7 +238,7 @@ labelled_ascii <- function(x) {
 #'
 #' @examples
 #' \dontrun{
-#' md <- read_od_microdata("OD_2017_v1.sav")
+#' md <- read_od_microdata()
 #' design <- od_survey_design(md, level = "household")
 #' survey::svymean(~idade, design, na.rm = TRUE)
 #' }

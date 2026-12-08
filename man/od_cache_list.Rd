@@ -18,7 +18,8 @@ od_cache_clear(files = NULL)
 \code{od_cache_clear()} invisibly returns the number of files removed.
 }
 \description{
-List or clear the odsp data cache
+\code{od_cache_list()} lists the files in the cache; \code{od_cache_clear()} deletes
+them.
 }
 \examples{
 \dontrun{

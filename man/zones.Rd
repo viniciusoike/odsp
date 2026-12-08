@@ -3,21 +3,21 @@
 \docType{data}
 \name{zones}
 \alias{zones}
-\title{POD Zones}
+\title{POD zones (2017)}
 \format{
 \subsection{\code{zones}}{
 
-A \code{sf} data.frame with 517 rows and 11 columns:
+An \code{sf} data frame with 517 rows and 11 columns.
 \describe{
 \item{code_zone}{Numeric code identifying each OD zone.}
 \item{name_zone}{Name of the OD zone.}
-\item{code_muni}{Numeric code identifying each city.}
-\item{name_muni}{Name of the city.}
+\item{code_muni}{Numeric code identifying each municipality.}
+\item{name_muni}{Name of the municipality.}
 \item{code_district}{Numeric code identifying each district.}
 \item{name_district}{Name of the district.}
 \item{area_ha}{Area of the polygon in hectares (ha).}
-\item{is_cbd}{Binary variable (dummy) indicating if district is inside the São Paulo CBD.}
-\item{name_region}{Name of the region. Only applies for São Paulo}
+\item{is_cbd}{Dummy equal to 1 if the zone is inside São Paulo's central business district (CBD).}
+\item{name_region}{Name of the region. Applies only to the municipality of São Paulo.}
 \item{region_simplified}{Simplified name of each region.}
 \item{code_region}{Numeric code identifying each region.}
 }
@@ -30,6 +30,7 @@ A \code{sf} data.frame with 517 rows and 11 columns:
 zones
 }
 \description{
-A spatial \code{sf} data.frame with 517 rows and 11 columns.
+An \code{sf} object with the borders of the 2017 OD zones. \code{\link[=read_od_zones]{read_od_zones()}} also
+returns the 2023 zones.
 }
 \keyword{datasets}
