@@ -22,9 +22,8 @@ Invisibly, a character vector of cached file paths.
 \description{
 Downloads and caches the pre-built table assets so later calls to
 \code{\link[=read_od_table]{read_od_table()}} / \code{\link[=read_od_travel_table]{read_od_travel_table()}} run offline. Each download is
-verified against a bundled checksum manifest. This is the explicit counterpart
-to the automatic download those readers perform on first use, and mirrors
-\code{\link[=download_od_microdata]{download_od_microdata()}} for scripted, offline, or air-gapped workflows.
+verified against a bundled checksum manifest. Use it to fill the cache before
+working offline.
 }
 \details{
 \code{download_od_table()} fetches both the plain and geometry-joined zone tables;

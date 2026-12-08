@@ -11,10 +11,9 @@ read_od_table(year = 2017, geo = FALSE, tables = "all", refresh = FALSE)
 
 \item{geo}{If \code{TRUE}, returns an \code{sf} object joined to the OD zone geometry.}
 
-\item{tables}{Which tables to include. Defaults to \code{"all"}. See
-\code{\link[=list_od_tables]{list_od_tables()}} for the available table names. \code{\link[=read_od_travel_table]{read_od_travel_table()}}
-honours this; \code{\link[=read_od_table]{read_od_table()}} returns the full cached zone table (a single
-wide frame that cannot be subset).}
+\item{tables}{Travel tables to return: \code{"all"} (default) or names of travel
+tables from \code{\link[=list_od_tables]{list_od_tables()}}. Ignored by \code{\link[=read_od_table]{read_od_table()}}, which always
+returns the full zone table.}
 
 \item{refresh}{If \code{TRUE}, ignore any cached copy and re-download.}
 }
@@ -29,8 +28,8 @@ cached on disk on first use (see \code{\link[=od_cache_dir]{od_cache_dir()}}); p
 with \code{\link[=download_od_table]{download_od_table()}}.
 }
 \details{
-Note that these tables are \emph{curated, derived} aggregations: the underlying
-Metro-SP categories are collapsed into editorial groupings (e.g. age into
+These tables are derived: the underlying Metrô-SP categories are collapsed
+into editorial groupings (e.g. age into
 young/adult/elder, jobs into broad sectors). The exact definitions are
 recorded in \link{od_dictionary}. For the original, unaggregated survey tables use
 the microdata via \code{\link[=read_od_microdata]{read_od_microdata()}}.
@@ -42,11 +41,12 @@ percentages in both. Some values are not comparable across years:
 is the zone's population in that age group as a share of the whole
 region's population, so the three columns together sum to 100 over all
 zones (about 20.0, 65.5, and 14.5 individually). In 2023 they are
-within-zone shares that sum to 100 in each zone. This is a known 2017
-bug. The age totals (\code{total_young}, ...) are comparable.
-\item Income has different price bases: 2017 income is the survey value
-multiplied by an IPC-FIPE factor of 1.1609; 2023 income is in nominal
-reais of October 2023.
+within-zone shares that sum to 100 in each zone. Use the age totals
+(\code{total_young}, ...) to compare years.
+\item Income has different price bases. 2017 income is inflated by IPC-FIPE,
+FIPE's consumer price index for the city of São Paulo, from April 2018 to
+January 2021 prices (a factor of 1.1609). 2023 income is in nominal reais
+of October 2023.
 \item Zones that Metrô did not survey (parks, airports, campuses, and other
 low-density zones) have \code{0} households, population, and income in 2017 and
 \code{NA} in 2023.

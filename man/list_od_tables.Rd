@@ -11,8 +11,8 @@ A \link[tibble:tibble]{tibble} with columns \code{table}, \code{kind}
 (\code{"zone"} or \code{"travel"}), and \code{description}.
 }
 \description{
-Returns a catalogue of the tables that can be requested via \code{\link[=read_od_table]{read_od_table()}}
-and \code{\link[=read_od_travel_table]{read_od_travel_table()}}.
+Lists the zone tables, which \code{\link[=read_od_table]{read_od_table()}} always returns together, and
+the travel tables, which you can select in \code{\link[=read_od_travel_table]{read_od_travel_table()}}.
 }
 \examples{
 list_od_tables()

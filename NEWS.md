@@ -1,25 +1,25 @@
 # odsp (development version)
 
-* Added the 2023 survey wave. `read_od_table(year = 2023)` and
+* Added the 2023 survey year. `read_od_table(year = 2023)` and
   `download_od_table(year = 2023)` serve the 2023 zone table, with the same
   columns as 2017.
-* `read_od_zones()`, `read_od_districts()`, and `read_od_municipalities()`
-  serve the 2023 boundaries with `year = 2023`. They are downloaded from the
+* Added the 2023 boundaries to `read_od_zones()`, `read_od_districts()`, and
+  `read_od_municipalities()` with `year = 2023`. They are downloaded from the
   `data-2023` release and cached; the 2017 boundaries stay bundled.
-* The 2023 zone table is built from Metrô's revised site tables of 19 February
+* Built the 2023 zone table from Metrô's revised site tables of 19 February
   2025.
-* `read_od_travel_table()`, `download_od_travel_table()`, and
-  `download_od_microdata()` now error clearly for 2023, which has no travel
-  tables or microdata in odsp yet.
-* Each survey year now downloads from its own odsp-data release
-  (`data-2017`, `data-2023`). `odsp.data_url` accepts a local directory and a
-  `{year}` placeholder; a local directory that does not exist fails with a
-  clear error.
-* A cached file that no longer matches its checksum is downloaded again.
-* `read_od_microdata()` returns lower-case column names, so
+* Changed `read_od_travel_table()`, `download_od_travel_table()`, and
+  `download_od_microdata()` to error for 2023. Travel tables and the microdata
+  download cover 2017 only.
+* Moved each survey year to its own odsp-data release (`data-2017`,
+  `data-2023`). `odsp.data_url` accepts a local directory and a `{year}`
+  placeholder, and a local directory that does not exist raises an error.
+* Fixed the cache so a file that no longer matches its checksum is downloaded
+  again.
+* Changed `read_od_microdata()` to return lower-case column names, so
   `od_survey_design()` finds the weights of the 2023 file (`Fe_dom`,
   `Fe_fam`, `Fe_via`).
-* Year errors now use cli.
+* Changed year errors to use cli.
 
 # odsp 0.0.1
 
@@ -28,33 +28,35 @@ into a single, public-facing package.
 
 ## Data access
 
-* `read_od_table()` and `read_od_travel_table()` import the curated, zone-level
-  POD tables. Data is downloaded on first use and cached on disk.
-* `download_od_table()` and `download_od_travel_table()` pre-fetch and cache the
-  table assets for offline or scripted use, mirroring `download_od_microdata()`.
-  Downloads are verified against a bundled checksum manifest.
-* `read_od_table()` / `read_od_travel_table()` no longer take a `cached`
-  argument. odsp is now a pure serving layer: the raw-database build pipeline
-  lives in the [odsp-data](https://github.com/viniciusoike/odsp-data) repo, so
-  the tables are always read from the cached, downloaded artifacts.
-* `read_od_zones()`, `read_od_districts()`, and `read_od_municipalities()` return
-  the survey boundaries as `sf` objects.
-* `list_od_tables()` and `od_available_years()` describe what is available.
-* `od_dictionary` documents the (derived) variables produced by
+* Added `read_od_table()` and `read_od_travel_table()`, which import the
+  curated POD tables. Data is downloaded on first use and cached on disk.
+* Added `download_od_table()` and `download_od_travel_table()`, which fill the
+  cache before working offline. Downloads are verified against a bundled
+  checksum manifest.
+* Removed the `cached` argument (inherited from tidypod) from
+  `read_od_table()` and `read_od_travel_table()`.
+* Added `read_od_zones()`, `read_od_districts()`, and
+  `read_od_municipalities()`, which return the survey boundaries as `sf`
+  objects.
+* Added `list_od_tables()` and `od_available_years()`, which describe what is
+  available.
+* Added `od_dictionary`, which documents the derived variables in
   `read_od_table()`.
 
 ## Microdata
 
-* `download_od_microdata()` downloads the Metrô-SP household-travel microdata
-  directly from the official open-data portal and caches the `.sav` on disk. The
-  microdata is streamed from the canonical source, not redistributed by odsp.
-* `read_od_microdata()` reads the household-travel microdata; with no `path` it
-  downloads via `download_od_microdata()`, or it reads a user-supplied `.sav`.
-* `od_survey_design()` builds a correctly weighted, stratified `survey` design at
-  the person, household, family, or trip level.
+* Added `download_od_microdata()`, which downloads the Metrô-SP household-travel
+  microdata from the official open-data portal and caches the `.sav` on disk.
+  odsp does not re-host the microdata.
+* Added `read_od_microdata()`, which reads the household-travel microdata. With
+  no `path` it downloads the file via `download_od_microdata()`; otherwise it
+  reads a user-supplied `.sav`.
+* Added `od_survey_design()`, which builds a stratified, weighted `survey`
+  design at the person, household, family, or trip level.
 
 ## Caching
 
-* `od_cache_dir()`, `od_cache_list()`, and `od_cache_clear()` manage the on-disk
-  data cache. The cache location (`odsp.cache_dir`) and data source
-  (`odsp.data_url`) are configurable via options or environment variables.
+* Added `od_cache_dir()`, `od_cache_list()`, and `od_cache_clear()`, which
+  manage the on-disk data cache. The cache location (`odsp.cache_dir`) and data
+  source (`odsp.data_url`) are configurable via options or environment
+  variables.
