@@ -144,6 +144,14 @@ od_data_manifest <- function() {
       "cities_2023.rds" = list(
         md5 = "f376990e68710839b43ac1fb1e80884f",
         bytes = 514568L
+      ),
+      "geo_pod_travel_2023.rds" = list(
+        md5 = "6a5b0e8cea5ff06e67dd91f68e29b5b8",
+        bytes = 6326479L
+      ),
+      "tbl_pod_travel_2023.rds" = list(
+        md5 = "79ca685692c4cac6232888d91ab009d1",
+        bytes = 627137L
       )
     )
   )

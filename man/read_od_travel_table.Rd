@@ -23,8 +23,13 @@ A named \code{list} of \link[tibble:tibble]{tibble}s (or \code{sf} objects when
 }
 \description{
 Imports the travel-level POD tables: trip motive, transport mode,
-origin-destination flows, and travel time. Travel tables are available for
-2017 only; 2023 raises an error.
+origin-destination flows, and travel time. Both survey years have travel
+tables with the same structure. 2023 covers 527 zones and 2017 covers 517.
+}
+\details{
+Travel time (\code{travel_time}) is the trip-weighted mean trip duration, in
+minutes, by origin zone and trip type (\code{transport_mode}). A zone with no
+trips of a type has \code{0}.
 }
 \examples{
 \dontrun{

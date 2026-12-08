@@ -8,8 +8,9 @@
   `data-2023` release and cached; the 2017 boundaries stay bundled.
 * Built the 2023 zone table from Metrô's revised site tables of 19 February
   2025.
-* Changed `read_od_travel_table()` and `download_od_travel_table()` to error
-  for 2023, which has no travel tables in odsp yet.
+* Added the 2023 travel tables. `read_od_travel_table(year = 2023)` and
+  `download_od_travel_table(year = 2023)` serve them with the same structure as
+  2017. Travel time is the trip-weighted mean duration by origin zone.
 * Added the 2023 microdata. `download_od_microdata(2023)` and
   `read_od_microdata(year = 2023)` fetch Metrô's revised release of 19 February
   2025 (about 200 MB).

@@ -30,8 +30,7 @@ library(odsp)
 ```
 
 Every reader takes a `year` argument, and two survey years are available.
-2023 has zone tables, boundaries, and microdata. Its travel tables are not
-available yet.
+2023 has zone tables, travel tables, boundaries, and microdata.
 
 ```{r years}
 od_available_years()

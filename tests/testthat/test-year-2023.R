@@ -49,8 +49,48 @@ test_that("a corrupted 2023 download fails its integrity check", {
 
 # Travel tables ----------------------------------------------------------------
 
-test_that("2023 travel tables fail with a clear error", {
+test_that("read_od_travel_table serves the 2023 travel tables", {
+  local_od_data_source()
+  travel <- read_od_travel_table(year = 2023)
+  expect_named(
+    travel,
+    c("travel_motive", "travel_mode", "travel_od", "travel_time")
+  )
+  expect_equal(travel$travel_time$travel_time, c(1, 2, 3) * 2023)
+  expect_equal(travel$travel_od$origin_destination$ntravel, 2023)
+
+  subset <- read_od_travel_table(year = 2023, tables = c("mode", "time"))
+  expect_named(subset, c("travel_mode", "travel_time"))
+})
+
+test_that("read_od_travel_table serves the 2023 geometry when geo = TRUE", {
+  local_od_data_source()
+  travel <- read_od_travel_table(year = 2023, geo = TRUE, tables = "time")
+  expect_s3_class(travel$travel_time, "sf")
+  expect_equal(travel$travel_time$travel_time, c(1, 2, 3) * 2023)
+})
+
+test_that("download_od_travel_table fetches the 2023 assets", {
+  local_od_data_source()
+  paths <- download_od_travel_table(year = 2023, quiet = TRUE)
+  expect_setequal(
+    basename(paths),
+    c("tbl_pod_travel_2023.rds", "geo_pod_travel_2023.rds")
+  )
+  expect_true(all(file.exists(paths)))
+})
+
+test_that("a year without travel tables fails with a clear error", {
   local_no_download()
+  testthat::local_mocked_bindings(
+    od_assets = function(year) {
+      if (year == 2023) {
+        list(table = "tbl_pod_2023.csv.gz")
+      } else {
+        list(travel = "x")
+      }
+    }
+  )
   expect_error(
     read_od_travel_table(year = 2023),
     "2023 travel tables are not available yet",
@@ -181,4 +221,30 @@ test_that("the real 2023 artifacts pass the bundled manifest", {
   expect_false(anyNA(zones$code_district))
   sp <- zones[zones$code_muni == 36, ]
   expect_length(unique(sp$code_district), 96L)
+})
+
+test_that("the real 2023 travel tables pass the bundled manifest", {
+  data_dir <- Sys.getenv("ODSP_DATA_DIR")
+  skip_if(data_dir == "", "ODSP_DATA_DIR is not set")
+  withr::local_options(
+    odsp.data_url = data_dir,
+    odsp.cache_dir = withr::local_tempdir()
+  )
+
+  travel <- read_od_travel_table(year = 2023)
+  travel_2017 <- read_od_travel_table(year = 2017)
+  expect_named(travel, names(travel_2017))
+  n_zones <- function(x) length(unique(x$code_zone))
+  expect_equal(n_zones(travel$travel_motive$motive), 527L)
+  expect_equal(n_zones(travel$travel_mode$mode), 527L)
+  expect_equal(n_zones(travel$travel_time), 527L)
+  expect_equal(
+    length(unique(travel$travel_od$origin_destination$code_zone_origin)),
+    527L
+  )
+  expect_named(travel$travel_time, names(travel_2017$travel_time))
+
+  geo <- read_od_travel_table(year = 2023, geo = TRUE, tables = "time")
+  expect_s3_class(geo$travel_time, "sf")
+  expect_equal(n_zones(geo$travel_time), 527L)
 })

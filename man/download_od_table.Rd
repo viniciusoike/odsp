@@ -27,8 +27,7 @@ working offline.
 }
 \details{
 \code{download_od_table()} fetches both the plain and geometry-joined zone tables;
-\code{download_od_travel_table()} does the same for the travel tables, which are
-available for 2017 only.
+\code{download_od_travel_table()} does the same for the travel tables.
 }
 \examples{
 \dontrun{
