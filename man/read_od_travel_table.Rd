@@ -11,10 +11,9 @@ read_od_travel_table(year = 2017, geo = FALSE, tables = "all", refresh = FALSE)
 
 \item{geo}{If \code{TRUE}, returns an \code{sf} object joined to the OD zone geometry.}
 
-\item{tables}{Which tables to include. Defaults to \code{"all"}. See
-\code{\link[=list_od_tables]{list_od_tables()}} for the available table names. \code{\link[=read_od_travel_table]{read_od_travel_table()}}
-honours this; \code{\link[=read_od_table]{read_od_table()}} returns the full cached zone table (a single
-wide frame that cannot be subset).}
+\item{tables}{Travel tables to return: \code{"all"} (default) or names of travel
+tables from \code{\link[=list_od_tables]{list_od_tables()}}. Ignored by \code{\link[=read_od_table]{read_od_table()}}, which always
+returns the full zone table.}
 
 \item{refresh}{If \code{TRUE}, ignore any cached copy and re-download.}
 }

@@ -7,13 +7,13 @@
 \format{
 \subsection{\code{od_dictionary}}{
 
-A \code{tibble} with 56 rows and 5 columns:
+A \code{tibble} with one row per variable and 5 columns.
 \describe{
 \item{variable}{Variable name as it appears in \code{read_od_table()} output.}
 \item{label_pt}{Human-readable label in Portuguese.}
 \item{label_en}{Human-readable label in English.}
 \item{digits}{Suggested number of decimal digits for display, if any.}
-\item{highlighted}{Logical flag for the headline variables surfaced in the dashboard.}
+\item{highlighted}{Logical; \code{TRUE} for the main variables.}
 }
 }
 }
@@ -25,13 +25,14 @@ od_dictionary
 }
 \description{
 A dictionary for the variables returned by \code{\link[=read_od_table]{read_od_table()}}. Most variables
-are \emph{derived} aggregations built on top of the original Metro-SP tables, so
-this dictionary is the canonical record of those editorial definitions.
+are \emph{derived} from the original Metrô-SP tables, and the dictionary records
+how.
 }
 \details{
 Income variables (\code{income_avg}, \code{income_pc}, \code{income_med}) have different
-price bases by year: 2017 values are multiplied by an IPC-FIPE factor of
-1.1609, and 2023 values are nominal reais of October 2023. See
+price bases by year. 2017 values are inflated by IPC-FIPE, FIPE's consumer
+price index for the city of São Paulo, from April 2018 to January 2021
+prices (a factor of 1.1609). 2023 values are nominal reais of October 2023. See
 \code{\link[=read_od_table]{read_od_table()}} for the other differences between years.
 }
 \keyword{datasets}

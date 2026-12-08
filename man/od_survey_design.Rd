@@ -16,7 +16,7 @@ od_survey_design(data, level = c("person", "household", "family", "trip"))
 A \code{\link[survey:svydesign]{survey::svydesign()}} object.
 }
 \description{
-Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with the correct expansion weights and strata for
+Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with the expansion weights and strata of
 the requested analysis level. The POD design is stratified by survey zone
 (\code{zona}). The person, household, and family levels keep one record per unit
 (\code{id_pess}, \code{id_dom}, \code{id_fam}), so a filtered subset still counts every unit

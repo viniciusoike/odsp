@@ -6,7 +6,7 @@ template:
 reference:
 - title: Aggregated tables
   desc: >
-    Curated, zone-level summaries. Downloaded on first use and cached on disk.
+    Curated zone and travel summaries. Downloaded on first use and cached on disk.
   contents:
   - read_od_table
   - read_od_travel_table
@@ -16,8 +16,8 @@ reference:
 
 - title: Spatial boundaries
   desc: >
-    `sf` boundaries for the survey area. 2017 is bundled; later waves are
-    downloaded on first use.
+    `sf` boundaries for the survey area. 2017 is bundled; later survey years
+    are downloaded on first use.
   contents:
   - read_od_zones
   - read_od_districts
@@ -25,8 +25,8 @@ reference:
 
 - title: Microdata and survey designs
   desc: >
-    Download Metrô's microdata, read it, and build correctly weighted
-    `survey` designs.
+    Download Metrô's microdata, read it, and build weighted `survey`
+    designs.
   contents:
   - download_od_microdata
   - read_od_microdata

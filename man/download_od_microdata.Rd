@@ -2,7 +2,7 @@
 % Please edit documentation in R/read_microdata.R
 \name{download_od_microdata}
 \alias{download_od_microdata}
-\title{Download the POD household-travel microdata from Metro-SP}
+\title{Download the POD household-travel microdata from Metrô-SP}
 \usage{
 download_od_microdata(year = 2017, refresh = FALSE, quiet = FALSE)
 }
@@ -18,15 +18,17 @@ The path to the cached \code{.sav} file.
 }
 \description{
 Downloads the official Origin-Destination survey microdata directly from
-Metro-SP's open-data portal and returns the path to the extracted SPSS
+Metrô-SP's open-data portal and returns the path to the extracted SPSS
 (\code{.sav}) file, cached on disk (see \code{\link[=od_cache_dir]{od_cache_dir()}}). Subsequent calls reuse
 the cache unless \code{refresh = TRUE}.
 }
 \details{
-odsp does not redistribute the microdata: it is downloaded from the canonical
-source (\url{https://transparencia.metrosp.com.br/dataset/pesquisa-origem-e-destino}).
-Pass the returned path to \code{\link[=read_od_microdata]{read_od_microdata()}}, or simply call
-\code{\link[=read_od_microdata]{read_od_microdata()}} with no \code{path} to download and read in one step.
+odsp downloads the microdata from Metrô-SP's portal
+(\url{https://transparencia.metrosp.com.br/dataset/pesquisa-origem-e-destino})
+and does not re-host it. Pass the returned path to \code{\link[=read_od_microdata]{read_od_microdata()}}, or
+call \code{\link[=read_od_microdata]{read_od_microdata()}} with no \code{path} to download and read in one step.
+To download from another location, set the \code{odsp.microdata_url} option or
+the \code{ODSP_MICRODATA_URL} environment variable to the URL of the zip file.
 
 Metro-SP ships each wave as one zip with maps and tables, so the first
 download is large: about 200 MB for 2023. The 2023 data comes from the

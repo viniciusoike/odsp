@@ -3,17 +3,19 @@
 \docType{data}
 \name{districts}
 \alias{districts}
-\title{POD Districts and Regions}
+\title{POD districts and regions (2017)}
 \format{
 \subsection{\code{districts}}{
 
-A \code{sf} data.frame with 134 rows and 7 columns.
+An \code{sf} data frame with 134 rows and 9 columns.
 \describe{
 \item{code_district}{Numeric code identifying each district.}
 \item{name_district}{Name of the district.}
+\item{code_muni}{Numeric code identifying each municipality.}
+\item{name_muni}{Name of the municipality.}
 \item{area_ha}{Area of the polygon in hectares (ha).}
-\item{is_cbd}{Binary variable (dummy) indicating if district is inside the São Paulo CBD.}
-\item{name_region}{Name of the region. Only applies for São Paulo}
+\item{is_cbd}{Dummy equal to 1 if the district is inside São Paulo's central business district (CBD).}
+\item{name_region}{Name of the region. Applies only to the municipality of São Paulo.}
 \item{region_simplified}{Simplified name of each region.}
 \item{code_region}{Numeric code identifying each region.}
 }
@@ -26,6 +28,7 @@ A \code{sf} data.frame with 134 rows and 7 columns.
 districts
 }
 \description{
-A spatial \code{sf} object with the district borders all of POD cities.
+An \code{sf} object with the district borders of all municipalities in the 2017
+survey. \code{\link[=read_od_districts]{read_od_districts()}} also returns the 2023 borders.
 }
 \keyword{datasets}

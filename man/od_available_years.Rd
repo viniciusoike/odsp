@@ -11,8 +11,7 @@ An integer vector of available years.
 }
 \description{
 Returns the survey years currently supported by \code{odsp}. The Origin-Destination
-Survey has been conducted roughly every decade since the 1960s; coverage here
-will expand over time.
+Survey has been conducted roughly every decade since the 1960s.
 }
 \examples{
 od_available_years()

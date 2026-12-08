@@ -15,21 +15,23 @@ knitr::opts_chunk$set(
 ```
 
 `odsp` provides tidy access to the **São Paulo Origin-Destination Survey**
-(*Pesquisa Origem-Destino*, "POD"), conducted roughly every decade by Metrô-SP.
-The package exposes the survey through three layers:
+(*Pesquisa Origem-Destino*, POD), conducted roughly every decade by Metrô-SP.
+The package covers three layers of the survey.
 
-1. **Aggregated tables** — curated, zone-level summaries.
-2. **Spatial boundaries** — OD zones, districts, and municipalities as `sf`
+1. Aggregated tables are curated summaries by zone and by trip.
+2. Spatial boundaries are OD zones, districts, and municipalities as `sf`
    objects.
-3. **Microdata + survey designs** — read the household-travel microdata and
-   build correctly weighted `survey` designs.
+3. Microdata is the household-travel survey file, which `od_survey_design()`
+   turns into a `survey` design with the expansion weights and strata of each
+   level.
 
 ```{r library}
 library(odsp)
 ```
 
-Every reader takes a `year` argument. The 2017 and 2023 waves are available;
-2023 has zone tables, boundaries, and microdata, but no travel tables yet.
+Every reader takes a `year` argument, and two survey years are available.
+2023 has zone tables, boundaries, and microdata. Its travel tables are not
+available yet.
 
 ```{r years}
 od_available_years()
@@ -37,8 +39,9 @@ od_available_years()
 
 ## Discovering what's available
 
-`list_od_tables()` catalogues the aggregated tables you can request, split into
-zone-level and travel-level tables.
+`list_od_tables()` lists the zone tables, which `read_od_table()` always
+returns together, and the travel tables, which you can select in
+`read_od_travel_table()`.
 
 ```{r list-tables}
 list_od_tables()
@@ -47,9 +50,8 @@ list_od_tables()
 ## Aggregated tables
 
 `read_od_table()` returns the zone-level tables (population, demographics,
-education, income, cars, jobs). The data is **downloaded on first use and
-cached on disk**, so subsequent calls are offline and fast (see
-[Caching](#caching) below).
+education, income, cars, jobs). The data is downloaded on first use and
+cached on disk, so later calls work offline (see [Caching](#caching) below).
 
 ```{r read-table, eval = FALSE}
 # One row per OD zone
@@ -57,27 +59,27 @@ pod <- read_od_table()
 
 # Return an sf object joined to the zone geometry
 pod_sf <- read_od_table(geo = TRUE)
-
-# Request only some tables
-read_od_table(tables = c("income", "jobs"))
 ```
 
 Travel-level tables (trip motive, transport mode, origin-destination flows, and
-travel time) come from `read_od_travel_table()`, which returns a named list:
+travel time) come from `read_od_travel_table()`, which returns a named list.
 
 ```{r read-travel, eval = FALSE}
 travel <- read_od_travel_table()
 names(travel)
-travel$mode
+travel$travel_mode
+
+# Request only some tables
+read_od_travel_table(tables = c("mode", "od"))
 ```
 
-### Faithful vs. derived
+### Derived tables and original data
 
 The tables returned by `read_od_table()` are *editorial aggregations*: the
 underlying Metrô-SP categories are collapsed into broader groupings (age into
 young/adult/elder, jobs into broad sectors, income into bands, and so on). These
-definitions are the package author's, not Metrô's. They are documented in the
-bundled `od_dictionary`:
+definitions are the package author's, and the bundled `od_dictionary`
+documents them.
 
 ```{r dictionary}
 head(od_dictionary)
@@ -87,9 +89,9 @@ When you need the original, unaggregated source, use the microdata (below).
 
 ## Spatial boundaries
 
-The survey boundaries are bundled with the package, so they are available
-offline. There are 517 zones, 134 districts, and 39 municipalities, all in
-EPSG:4326.
+The 2017 boundaries are bundled with the package, so they work offline: 517
+zones, 134 districts, and 39 municipalities, in EPSG:4326. The 2023 boundaries
+(527 zones) are downloaded on first use.
 
 ```{r boundaries}
 districts <- read_od_districts()
@@ -100,17 +102,18 @@ districts
 plot(sf::st_geometry(districts))
 ```
 
-Because the tables and boundaries share zone codes, joining them is
-straightforward — or you can let `read_od_table(geo = TRUE)` do the join for you.
+Tables and boundaries of the same year share zone codes, so you can join
+them, or let `read_od_table(geo = TRUE)` do it. Zone codes differ between
+survey years.
 
 ## Microdata and survey designs
 
-The household-travel microdata is distributed by Metrô-SP under its own terms,
-so `odsp` does **not** redistribute it. `read_od_microdata()` downloads the
-official zip from Metrô's open-data portal on first use and caches the SPSS
-(`.sav`) file; the 2023 zip is about 200 MB. To read a `.sav` you already have,
-pass its `path`. `od_survey_design()` then wraps `survey::svydesign()` with the
-correct expansion weights and strata for the level you want to analyse.
+Metrô-SP distributes the household-travel microdata under its own terms, so
+`odsp` does not re-host it. `read_od_microdata()` downloads the official zip
+from Metrô's open-data portal on first use and caches the SPSS (`.sav`) file;
+the 2023 zip is about 200 MB. To read a file you already have, pass its path.
+`od_survey_design()` then wraps `survey::svydesign()` with the expansion
+weights and strata of the level you want to analyse.
 
 ```{r microdata-levels}
 od_microdata_levels()
@@ -127,14 +130,13 @@ survey::svymean(~idade, design, na.rm = TRUE)
 survey::svytotal(~fe_pess, design)
 ```
 
-The microdata is the canonical, faithful source: no aggregation is applied, so
-you can build your own groupings instead of the derived ones in
-`read_od_table()`.
+The microdata is unaggregated, so you can build your own groupings instead of
+the derived ones in `read_od_table()`.
 
 ## Caching {#caching}
 
-Tabular data is cached under a standard per-user cache directory. You can
-inspect, relocate, or clear it:
+Tables, the 2023 boundaries, and the microdata are cached under a standard
+per-user cache directory. You can inspect, relocate, or clear it.
 
 ```{r cache, eval = FALSE}
 od_cache_dir()    # where data is stored

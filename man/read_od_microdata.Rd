@@ -23,11 +23,11 @@ with lower-case ASCII column names in every survey year.
 }
 \description{
 Reads the Origin-Destination survey microdata from the SPSS (\code{.sav}) file
-distributed by Metro-SP. The data is returned faithfully (no aggregation);
-pass the result to \code{\link[=od_survey_design]{od_survey_design()}} to build a weighted survey design.
+distributed by Metrô-SP. The data is returned without aggregation. Pass the
+result to \code{\link[=od_survey_design]{od_survey_design()}} to build a weighted survey design.
 }
 \details{
-If \code{path} is \code{NULL} (default), the microdata is downloaded from Metro-SP and
+If \code{path} is \code{NULL} (default), the microdata is downloaded from Metrô-SP and
 cached via \code{\link[=download_od_microdata]{download_od_microdata()}}. Pass a \code{path} to read a \code{.sav} file you
 have already downloaded yourself.
 

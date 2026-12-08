@@ -6,8 +6,7 @@
 #' Available POD survey years
 #'
 #' Returns the survey years currently supported by `odsp`. The Origin-Destination
-#' Survey has been conducted roughly every decade since the 1960s; coverage here
-#' will expand over time.
+#' Survey has been conducted roughly every decade since the 1960s.
 #'
 #' @return An integer vector of available years.
 #' @export
@@ -40,8 +39,8 @@ check_od_year <- function(year, call = rlang::caller_env()) {
 #' cached on disk on first use (see [od_cache_dir()]); pre-fetch them explicitly
 #' with [download_od_table()].
 #'
-#' Note that these tables are *curated, derived* aggregations: the underlying
-#' Metro-SP categories are collapsed into editorial groupings (e.g. age into
+#' These tables are derived: the underlying Metrô-SP categories are collapsed
+#' into editorial groupings (e.g. age into
 #' young/adult/elder, jobs into broad sectors). The exact definitions are
 #' recorded in [od_dictionary]. For the original, unaggregated survey tables use
 #' the microdata via [read_od_microdata()].
@@ -53,11 +52,12 @@ check_od_year <- function(year, call = rlang::caller_env()) {
 #'   is the zone's population in that age group as a share of the whole
 #'   region's population, so the three columns together sum to 100 over all
 #'   zones (about 20.0, 65.5, and 14.5 individually). In 2023 they are
-#'   within-zone shares that sum to 100 in each zone. This is a known 2017
-#'   bug. The age totals (`total_young`, ...) are comparable.
-#' * Income has different price bases: 2017 income is the survey value
-#'   multiplied by an IPC-FIPE factor of 1.1609; 2023 income is in nominal
-#'   reais of October 2023.
+#'   within-zone shares that sum to 100 in each zone. Use the age totals
+#'   (`total_young`, ...) to compare years.
+#' * Income has different price bases. 2017 income is inflated by IPC-FIPE,
+#'   FIPE's consumer price index for the city of São Paulo, from April 2018 to
+#'   January 2021 prices (a factor of 1.1609). 2023 income is in nominal reais
+#'   of October 2023.
 #' * Zones that Metrô did not survey (parks, airports, campuses, and other
 #'   low-density zones) have `0` households, population, and income in 2017 and
 #'   `NA` in 2023.
@@ -69,10 +69,9 @@ check_od_year <- function(year, call = rlang::caller_env()) {
 #'
 #' @param year Survey year. See [od_available_years()] for supported values.
 #' @param geo If `TRUE`, returns an `sf` object joined to the OD zone geometry.
-#' @param tables Which tables to include. Defaults to `"all"`. See
-#'   [list_od_tables()] for the available table names. [read_od_travel_table()]
-#'   honours this; [read_od_table()] returns the full cached zone table (a single
-#'   wide frame that cannot be subset).
+#' @param tables Travel tables to return: `"all"` (default) or names of travel
+#'   tables from [list_od_tables()]. Ignored by [read_od_table()], which always
+#'   returns the full zone table.
 #' @param refresh If `TRUE`, ignore any cached copy and re-download.
 #'
 #' @return Either a [tibble][tibble::tibble] or an `sf` object with one row per
@@ -136,9 +135,8 @@ read_od_travel_table <- function(
 #'
 #' Downloads and caches the pre-built table assets so later calls to
 #' [read_od_table()] / [read_od_travel_table()] run offline. Each download is
-#' verified against a bundled checksum manifest. This is the explicit counterpart
-#' to the automatic download those readers perform on first use, and mirrors
-#' [download_od_microdata()] for scripted, offline, or air-gapped workflows.
+#' verified against a bundled checksum manifest. Use it to fill the cache before
+#' working offline.
 #'
 #' `download_od_table()` fetches both the plain and geometry-joined zone tables;
 #' `download_od_travel_table()` does the same for the travel tables, which are
@@ -197,8 +195,8 @@ od_prefetch <- function(files, year, refresh = FALSE, quiet = FALSE) {
 
 #' List available POD tables
 #'
-#' Returns a catalogue of the tables that can be requested via [read_od_table()]
-#' and [read_od_travel_table()].
+#' Lists the zone tables, which [read_od_table()] always returns together, and
+#' the travel tables, which you can select in [read_od_travel_table()].
 #'
 #' @return A [tibble][tibble::tibble] with columns `table`, `kind`
 #'   (`"zone"` or `"travel"`), and `description`.
