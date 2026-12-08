@@ -28,6 +28,12 @@ od_microdata_manifest <- function() {
     `2017` = list(
       url = "https://transparencia.metrosp.com.br/sites/default/files/OD-2017.zip",
       sav = "OD-2017/Banco de Dados-OD2017/OD_2017_v1.sav"
+    ),
+    # Revised release of 19 Feb 2025 (~200 MB). It corrects the household and
+    # family weights of the 31 Jan 2025 release, which must not be used.
+    `2023` = list(
+      url = "https://transparencia.metrosp.com.br/sites/default/files/Site_190225_PesquisaOD2023.zip",
+      sav = "Site_190225/Banco2023_divulgacao_190225.sav"
     )
   )
 }
@@ -54,6 +60,11 @@ od_microdata_url <- function(year) {
 #' Pass the returned path to [read_od_microdata()], or simply call
 #' [read_od_microdata()] with no `path` to download and read in one step.
 #'
+#' Metro-SP ships each wave as one zip with maps and tables, so the first
+#' download is large: about 200 MB for 2023. The 2023 data comes from the
+#' revised release of 19 February 2025, which corrects the household and family
+#' weights.
+#'
 #' @param year Survey year. See [od_available_years()] for supported values.
 #' @param refresh If `TRUE`, re-download even when a cached copy exists.
 #' @param quiet If `TRUE`, suppress the download progress message.
@@ -63,8 +74,8 @@ od_microdata_url <- function(year) {
 #'
 #' @examples
 #' \dontrun{
-#' sav <- download_od_microdata(2017)
-#' md <- read_od_microdata(sav)
+#' sav <- download_od_microdata(2023)
+#' md <- read_od_microdata(sav, year = 2023)
 #' }
 download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   check_od_year(year)
@@ -156,8 +167,9 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
 #'   file is downloaded and cached via [download_od_microdata()].
 #' @param year Survey year. See [od_available_years()] for supported values.
 #' @param labelled If `TRUE` (default), convert SPSS labelled columns to factors
-#'   with ASCII-transliterated labels. Identifier, weight, income, quantity, age,
-#'   and zone columns are left numeric.
+#'   with ASCII-transliterated labels. Identifier, weight, first-record flag
+#'   (`f_dom`, `f_fam`, `f_pess`), income, quantity, age, and zone columns keep
+#'   their codes. Columns without value labels are left as they are.
 #'
 #' @return A [tibble][tibble::tibble] of microdata, one row per trip record,
 #'   with lower-case column names in every survey year.
@@ -194,15 +206,17 @@ read_od_microdata <- function(path = NULL, year = 2017, labelled = TRUE) {
     pod <- dplyr::mutate(
       pod,
       dplyr::across(
-        -dplyr::contains(c(
-          "fe_",
-          "renda_",
-          "qt_",
-          "idade",
-          "zona",
-          "co_",
-          "id_"
-        )),
+        dplyr::where(haven::is.labelled) &
+          !dplyr::contains(c(
+            "fe_",
+            "renda_",
+            "qt_",
+            "idade",
+            "zona",
+            "co_",
+            "id_"
+          )) &
+          !dplyr::any_of(c("f_dom", "f_fam", "f_pess")),
         labelled_ascii
       )
     )
@@ -221,20 +235,21 @@ labelled_ascii <- function(x) {
 #'
 #' Wraps [survey::svydesign()] with the correct expansion weights and strata for
 #' the requested analysis level. The POD design is stratified by survey zone
-#' (`zona`); person, household, and family levels are de-duplicated to one record
-#' per unit before weighting, while the trip level keeps every trip record.
+#' (`zona`). The person, household, and family levels keep one record per unit,
+#' the one Metro-SP flags as its first record (`f_pess`, `f_dom`, `f_fam`). The
+#' trip level keeps every record with a positive trip weight, which drops people
+#' who made no trips.
 #'
 #' @param data POD microdata, as returned by [read_od_microdata()].
 #' @param level Analysis level. One of `"person"`, `"household"`, `"family"`, or
 #'   `"trip"`. See [od_microdata_levels()].
 #'
 #' @return A [survey::svydesign()] object.
-#' @importFrom rlang .data
 #' @export
 #'
 #' @examples
 #' \dontrun{
-#' md <- read_od_microdata("OD_2017_v1.sav")
+#' md <- read_od_microdata(year = 2023)
 #' design <- od_survey_design(md, level = "household")
 #' survey::svymean(~idade, design, na.rm = TRUE)
 #' }
@@ -248,13 +263,13 @@ od_survey_design <- function(
 
   spec <- switch(
     level,
-    person = list(weight = "fe_pess", id = "id_pess"),
-    household = list(weight = "fe_dom", id = "id_dom"),
-    family = list(weight = "fe_fam", id = "id_fam"),
-    trip = list(weight = "fe_via", id = NULL)
+    person = list(weight = "fe_pess", flag = "f_pess"),
+    household = list(weight = "fe_dom", flag = "f_dom"),
+    family = list(weight = "fe_fam", flag = "f_fam"),
+    trip = list(weight = "fe_via", flag = NULL)
   )
 
-  missing_cols <- setdiff(c(spec$weight, spec$id, "zona"), names(data))
+  missing_cols <- setdiff(c(spec$weight, spec$flag, "zona"), names(data))
   if (length(missing_cols) > 0) {
     stop(
       "`data` is missing expected column(s): ",
@@ -264,9 +279,15 @@ od_survey_design <- function(
     )
   }
 
-  if (!is.null(spec$id)) {
-    data <- dplyr::distinct(data, .data[[spec$id]], .keep_all = TRUE)
+  # Metro flags the first record of each person, household, and family. The
+  # flags are more reliable than the ids: the first record of the 2023 file
+  # has a blank `id_dom`. People without trips have no trip weight.
+  keep <- if (is.null(spec$flag)) {
+    data[[spec$weight]] > 0
+  } else {
+    as.numeric(data[[spec$flag]]) == 1
   }
+  data <- data[!is.na(keep) & keep, ]
 
   survey::svydesign(
     ids = ~1,

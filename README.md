@@ -31,8 +31,8 @@ Tabular data is downloaded on first use and cached on disk (see
 `od_cache_dir()`), so later calls are offline and fast.
 
 Two survey years are available, 2017 and 2023. The 2023 wave has zone tables
-and boundaries with the same columns as 2017; its travel tables are not
-available yet.
+and boundaries with the same columns as 2017, and microdata. Its travel tables
+are not available yet.
 
 ## Installation
 
@@ -85,9 +85,9 @@ survey::svymean(~idade, design, na.rm = TRUE)
 The survey is published by Metrô-SP at
 <https://www.metro.sp.gov.br/pesquisa-od/>. `odsp` serves the curated
 aggregated tables and boundaries. The microdata comes straight from Metrô's
-open-data portal: `download_od_microdata()` fetches and caches it, and
-`read_od_microdata()` calls it when you pass no `path`. To read a `.sav` you
-already have, pass its path.
+open-data portal: `download_od_microdata()` fetches and caches it (about
+200 MB for 2023), and `read_od_microdata()` calls it when you pass no `path`.
+To read a `.sav` you already have, pass its path.
 
 The tables come from the `data-2017` and `data-2023` releases of
 [odsp-data](https://github.com/viniciusoike/odsp-data). To read them from

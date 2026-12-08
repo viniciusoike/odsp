@@ -29,7 +29,7 @@ library(odsp)
 ```
 
 Every reader takes a `year` argument. The 2017 and 2023 waves are available;
-2023 has zone tables and boundaries, but no travel tables yet.
+2023 has zone tables, boundaries, and microdata, but no travel tables yet.
 
 ```{r years}
 od_available_years()
@@ -106,17 +106,18 @@ straightforward — or you can let `read_od_table(geo = TRUE)` do the join for y
 ## Microdata and survey designs
 
 The household-travel microdata is distributed by Metrô-SP under its own terms,
-so `odsp` does **not** redistribute it. Download the SPSS (`.sav`) file from
-<https://www.metro.sp.gov.br/pesquisa-od/> and point `read_od_microdata()` at
-it. `od_survey_design()` then wraps `survey::svydesign()` with the correct
-expansion weights and strata for the level you want to analyse.
+so `odsp` does **not** redistribute it. `read_od_microdata()` downloads the
+official zip from Metrô's open-data portal on first use and caches the SPSS
+(`.sav`) file; the 2023 zip is about 200 MB. To read a `.sav` you already have,
+pass its `path`. `od_survey_design()` then wraps `survey::svydesign()` with the
+correct expansion weights and strata for the level you want to analyse.
 
 ```{r microdata-levels}
 od_microdata_levels()
 ```
 
 ```{r microdata, eval = FALSE}
-md <- read_od_microdata("OD_2017_v1.sav")
+md <- read_od_microdata(year = 2023)
 
 # Build a weighted, zone-stratified design at the person level
 design <- od_survey_design(md, level = "person")

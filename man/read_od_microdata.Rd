@@ -13,8 +13,9 @@ file is downloaded and cached via \code{\link[=download_od_microdata]{download_o
 \item{year}{Survey year. See \code{\link[=od_available_years]{od_available_years()}} for supported values.}
 
 \item{labelled}{If \code{TRUE} (default), convert SPSS labelled columns to factors
-with ASCII-transliterated labels. Identifier, weight, income, quantity, age,
-and zone columns are left numeric.}
+with ASCII-transliterated labels. Identifier, weight, first-record flag
+(\code{f_dom}, \code{f_fam}, \code{f_pess}), income, quantity, age, and zone columns keep
+their codes. Columns without value labels are left as they are.}
 }
 \value{
 A \link[tibble:tibble]{tibble} of microdata, one row per trip record,

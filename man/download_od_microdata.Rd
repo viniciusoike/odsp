@@ -27,10 +27,15 @@ odsp does not redistribute the microdata: it is downloaded from the canonical
 source (\url{https://transparencia.metrosp.com.br/dataset/pesquisa-origem-e-destino}).
 Pass the returned path to \code{\link[=read_od_microdata]{read_od_microdata()}}, or simply call
 \code{\link[=read_od_microdata]{read_od_microdata()}} with no \code{path} to download and read in one step.
+
+Metro-SP ships each wave as one zip with maps and tables, so the first
+download is large: about 200 MB for 2023. The 2023 data comes from the
+revised release of 19 February 2025, which corrects the household and family
+weights.
 }
 \examples{
 \dontrun{
-sav <- download_od_microdata(2017)
-md <- read_od_microdata(sav)
+sav <- download_od_microdata(2023)
+md <- read_od_microdata(sav, year = 2023)
 }
 }
