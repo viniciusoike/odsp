@@ -8,9 +8,25 @@
   `data-2023` release and cached; the 2017 boundaries stay bundled.
 * Built the 2023 zone table from Metrô's revised site tables of 19 February
   2025.
-* Changed `read_od_travel_table()`, `download_od_travel_table()`, and
-  `download_od_microdata()` to error for 2023. Travel tables and the microdata
-  download cover 2017 only.
+* Changed `read_od_travel_table()` and `download_od_travel_table()` to error
+  for 2023, which has no travel tables in odsp yet.
+* Added the 2023 microdata. `download_od_microdata(2023)` and
+  `read_od_microdata(year = 2023)` fetch Metrô's revised release of 19 February
+  2025 (about 200 MB).
+* Fixed `read_od_microdata()` to fill the blank `id_dom` of the first 2023
+  record, so `od_survey_design()` no longer counts that household twice.
+* Changed `download_od_microdata()` to allow up to an hour for the download and
+  report the underlying error when it fails. `odsp.microdata_url` accepts a
+  `{year}` placeholder.
+* Fixed `od_survey_design(level = "trip")` to drop people who made no trips.
+  The 2017 trip design failed on their missing weights.
+* Changed `read_od_microdata(labelled = TRUE)` to convert only columns with
+  value labels. It no longer turns numeric columns such as `duracao` and
+  `distancia` into factors, and it reads the 2023 interview date. The
+  first-record flags become plain numbers, and 2023 yes/no columns coded
+  `"S"`/`"N"` map to their `Sim`/`Nao` labels.
+* Changed `read_od_microdata()` to return ASCII column names (`raca`, not
+  `raça`).
 * Moved each survey year to its own odsp-data release (`data-2017`,
   `data-2023`). `odsp.data_url` accepts a local directory and a `{year}`
   placeholder, and a local directory that does not exist raises an error.

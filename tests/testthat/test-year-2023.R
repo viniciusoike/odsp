@@ -85,18 +85,68 @@ test_that("the 2017 boundaries stay bundled", {
 
 # Microdata --------------------------------------------------------------------
 
-test_that("2023 microdata fails with a clear error", {
-  local_no_download()
-  expect_error(
-    download_od_microdata(2023),
-    "2023 microdata is not available",
-    class = "odsp_unavailable_error"
+test_that("download_od_microdata extracts the 2023 .sav from the zip", {
+  skip_if_not_installed("haven")
+  skip_if(Sys.which("zip") == "", "zip is not available")
+  # A local stand-in for Metro's zip, served through a file:// URL.
+  src <- withr::local_tempdir()
+  sav_dir <- file.path(src, "Site_190225")
+  dir.create(sav_dir)
+  haven::write_sav(
+    data.frame(zona = c(1, 2), Fe_dom = c(10, 20)),
+    file.path(sav_dir, "Banco2023_divulgacao_190225.sav")
   )
-  expect_error(
-    read_od_microdata(year = 2023),
-    "2023 microdata is not available",
-    class = "odsp_unavailable_error"
+  zip_path <- file.path(src, "od 2023.zip")
+  withr::with_dir(src, utils::zip(zip_path, "Site_190225", flags = "-rq"))
+  withr::local_options(
+    odsp.microdata_url = paste0("file://", zip_path),
+    odsp.cache_dir = withr::local_tempdir()
   )
+
+  sav <- download_od_microdata(2023, quiet = TRUE)
+  expect_identical(basename(sav), "Banco2023_divulgacao_190225.sav")
+  md <- read_od_microdata(year = 2023)
+  expect_equal(md$fe_dom, c(10, 20), ignore_attr = TRUE)
+})
+
+test_that("the real 2023 microdata matches Metro's published totals", {
+  # Set ODSP_MICRODATA_ZIP_2023 to a local copy of Metro's 2023 zip.
+  zip_path <- Sys.getenv(
+    "ODSP_MICRODATA_ZIP_2023",
+    file.path(
+      Sys.getenv("DATA_ROOT"),
+      "odsp/raw/2023/Site_190225_PesquisaOD2023.zip"
+    )
+  )
+  skip_if_not(file.exists(zip_path), "2023 microdata zip not found")
+  withr::local_options(
+    odsp.microdata_url = paste0("file://", zip_path),
+    odsp.cache_dir = withr::local_tempdir()
+  )
+
+  md <- read_od_microdata(year = 2023)
+  expect_equal(nrow(md), 143038L)
+  total <- function(data, level) {
+    sum(stats::weights(od_survey_design(data, level)))
+  }
+  sp <- md[md$muni_dom == "Sao Paulo", ]
+  # Totals from Metro's Tab1 (REV 190225), summed over zones.
+  expect_equal(total(sp, "household"), 4428394, tolerance = 1e-7)
+  expect_equal(total(sp, "person"), 11736546, tolerance = 1e-7)
+  expect_equal(total(md, "household"), 7830108, tolerance = 1e-7)
+  expect_equal(total(md, "person"), 21236852, tolerance = 1e-7)
+  expect_equal(total(md, "trip"), 35661062, tolerance = 1e-7)
+  expect_equal(total(sp, "family"), 4454685.5, tolerance = 1e-7)
+  expect_equal(total(md, "family"), 7873143.9, tolerance = 1e-7)
+
+  # A filtered subset still counts every household it touches.
+  elder <- md[md$idade >= 60, ]
+  expect_equal(
+    total(elder, "household"),
+    sum(md$fe_dom[!duplicated(md$id_dom) & md$id_dom %in% elder$id_dom])
+  )
+  expect_false(any(md$id_dom == ""))
+  expect_equal(levels(md$servir_o), c("Sim", "Nao"))
 })
 
 # Real artifacts ---------------------------------------------------------------

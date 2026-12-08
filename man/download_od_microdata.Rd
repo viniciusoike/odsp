@@ -7,8 +7,7 @@
 download_od_microdata(year = 2017, refresh = FALSE, quiet = FALSE)
 }
 \arguments{
-\item{year}{Survey year. Only 2017 can be downloaded; for 2023, pass the
-\code{.sav} file to \code{\link[=read_od_microdata]{read_od_microdata()}} with \code{path}.}
+\item{year}{Survey year. See \code{\link[=od_available_years]{od_available_years()}} for supported values.}
 
 \item{refresh}{If \code{TRUE}, re-download even when a cached copy exists.}
 
@@ -30,10 +29,15 @@ and does not re-host it. Pass the returned path to \code{\link[=read_od_microdat
 call \code{\link[=read_od_microdata]{read_od_microdata()}} with no \code{path} to download and read in one step.
 To download from another location, set the \code{odsp.microdata_url} option or
 the \code{ODSP_MICRODATA_URL} environment variable to the URL of the zip file.
+
+Metro-SP ships each wave as one zip with maps and tables, so the first
+download is large: about 200 MB for 2023. The 2023 data comes from the
+revised release of 19 February 2025, which corrects the household and family
+weights.
 }
 \examples{
 \dontrun{
-sav <- download_od_microdata(2017)
-md <- read_od_microdata(sav)
+sav <- download_od_microdata(2023)
+md <- read_od_microdata(sav, year = 2023)
 }
 }

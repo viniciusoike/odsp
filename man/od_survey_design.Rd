@@ -18,12 +18,14 @@ A \code{\link[survey:svydesign]{survey::svydesign()}} object.
 \description{
 Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with the expansion weights and strata of
 the requested analysis level. The POD design is stratified by survey zone
-(\code{zona}); person, household, and family levels are de-duplicated to one record
-per unit before weighting, while the trip level keeps every trip record.
+(\code{zona}). The person, household, and family levels keep one record per unit
+(\code{id_pess}, \code{id_dom}, \code{id_fam}), so a filtered subset still counts every unit
+it contains. The trip level keeps every record with a positive trip weight,
+which drops people who made no trips.
 }
 \examples{
 \dontrun{
-md <- read_od_microdata()
+md <- read_od_microdata(year = 2023)
 design <- od_survey_design(md, level = "household")
 survey::svymean(~idade, design, na.rm = TRUE)
 }

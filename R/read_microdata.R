@@ -28,18 +28,26 @@ od_microdata_manifest <- function() {
     `2017` = list(
       url = "https://transparencia.metrosp.com.br/sites/default/files/OD-2017.zip",
       sav = "OD-2017/Banco de Dados-OD2017/OD_2017_v1.sav"
+    ),
+    # Revised release of 19 Feb 2025 (~200 MB). It corrects the household and
+    # family weights of the 31 Jan 2025 release, which must not be used.
+    `2023` = list(
+      url = "https://transparencia.metrosp.com.br/sites/default/files/Site_190225_PesquisaOD2023.zip",
+      sav = "Site_190225/Banco2023_divulgacao_190225.sav"
     )
   )
 }
 
 # Resolve the zip URL for a year, allowing an override via option/env var so the
-# source can move without a code change (mirrors od_data_source()).
+# source can move without a code change (mirrors od_data_source()). A `{year}`
+# placeholder in the override is replaced by the year.
 od_microdata_url <- function(year) {
   default <- od_microdata_manifest()[[as.character(year)]]$url
-  getOption(
+  url <- getOption(
     "odsp.microdata_url",
     Sys.getenv("ODSP_MICRODATA_URL", unset = default)
   )
+  gsub("{year}", year, url, fixed = TRUE)
 }
 
 #' Download the POD household-travel microdata from Metrô-SP
@@ -56,8 +64,12 @@ od_microdata_url <- function(year) {
 #' To download from another location, set the `odsp.microdata_url` option or
 #' the `ODSP_MICRODATA_URL` environment variable to the URL of the zip file.
 #'
-#' @param year Survey year. Only 2017 can be downloaded; for 2023, pass the
-#'   `.sav` file to [read_od_microdata()] with `path`.
+#' Metro-SP ships each wave as one zip with maps and tables, so the first
+#' download is large: about 200 MB for 2023. The 2023 data comes from the
+#' revised release of 19 February 2025, which corrects the household and family
+#' weights.
+#'
+#' @param year Survey year. See [od_available_years()] for supported values.
 #' @param refresh If `TRUE`, re-download even when a cached copy exists.
 #' @param quiet If `TRUE`, suppress the download progress message.
 #'
@@ -66,8 +78,8 @@ od_microdata_url <- function(year) {
 #'
 #' @examples
 #' \dontrun{
-#' sav <- download_od_microdata(2017)
-#' md <- read_od_microdata(sav)
+#' sav <- download_od_microdata(2023)
+#' md <- read_od_microdata(sav, year = 2023)
 #' }
 download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   check_od_year(year)
@@ -96,20 +108,24 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
   tmp <- tempfile(fileext = ".zip")
   on.exit(unlink(tmp), add = TRUE)
 
-  ok <- tryCatch(
+  # The 2023 zip is ~200 MB; R's default 60 s timeout covers the whole transfer.
+  old <- options(timeout = max(3600, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
+  err <- tryCatch(
     {
       utils::download.file(url, destfile = tmp, mode = "wb", quiet = quiet)
-      TRUE
+      NULL
     },
-    error = function(e) FALSE
+    error = function(e) conditionMessage(e)
   )
-  if (!ok || !file.exists(tmp)) {
+  if (!is.null(err) || !file.exists(tmp)) {
     stop(
       "Failed to download the POD ",
       year,
       " microdata from ",
       url,
-      ".\nCheck your internet connection or set `options(odsp.microdata_url = ...)`.",
+      if (!is.null(err)) paste0(":\n", err),
+      "\nCheck your connection or set `options(odsp.microdata_url = ...)`.",
       call. = FALSE
     )
   }
@@ -158,13 +174,20 @@ download_od_microdata <- function(year = 2017, refresh = FALSE, quiet = FALSE) {
 #' @param path Path to the POD microdata `.sav` file. If `NULL` (default), the
 #'   file is downloaded and cached via [download_od_microdata()].
 #' @param year Survey year. See [od_available_years()] for supported values.
-#'   Only 2017 can be downloaded; for 2023, pass the `.sav` file with `path`.
-#' @param labelled If `TRUE` (default), convert columns to factors with
-#'   ASCII-transliterated labels. Identifier, weight, income, quantity, age,
-#'   zone, and coordinate columns stay numeric.
+#' @param labelled If `TRUE` (default), convert SPSS labelled columns to factors
+#'   with ASCII-transliterated labels. The first-record flags (`f_dom`, `f_fam`,
+#'   `f_pess`) become plain numbers. Columns without value labels, such as
+#'   weights, ids, ages, and zones, are left as they are.
+#'
+#' @details
+#' Column types differ between waves. In 2023, `id_fam` and `id_pess` are
+#' numeric (character in 2017), and some numeric fields such as individual
+#' income (`vl_ren_i`) are stored as text with `"NULL"` for missing values. A
+#' few 2023 text columns code yes/no as `"S"`/`"N"`; with `labelled = TRUE` they
+#' are mapped to their `Sim`/`Nao` labels, and `""` or `"NULL"` become `NA`.
 #'
 #' @return A [tibble][tibble::tibble] of microdata, one row per trip record,
-#'   with lower-case column names in every survey year.
+#'   with lower-case ASCII column names in every survey year.
 #' @export
 #'
 #' @examples
@@ -187,58 +210,83 @@ read_od_microdata <- function(path = NULL, year = 2017, labelled = TRUE) {
   rlang::check_installed("haven", "to read the SPSS microdata.")
 
   pod <- haven::read_sav(path)
-  # The 2023 file mixes case (Fe_dom, Fe_fam, Fe_via, DATA); 2017 is lower case.
-  names(pod) <- tolower(names(pod))
+  # The 2023 file mixes case (Fe_dom, DATA) and has a column named RAÇA.
+  names(pod) <- stringi::stri_trans_general(tolower(names(pod)), "Latin-ASCII")
+  pod <- repair_id_dom(pod)
 
   if (labelled) {
-    rlang::check_installed(
-      c("forcats", "stringi"),
-      "to transliterate SPSS value labels."
-    )
+    rlang::check_installed("forcats", "to convert SPSS value labels.")
+    flags <- c("f_dom", "f_fam", "f_pess")
     pod <- dplyr::mutate(
       pod,
-      dplyr::across(
-        -dplyr::contains(c(
-          "fe_",
-          "renda_",
-          "qt_",
-          "idade",
-          "zona",
-          "co_",
-          "id_"
-        )),
-        labelled_ascii
-      )
+      dplyr::across(dplyr::any_of(flags), haven::zap_labels),
+      dplyr::across(dplyr::where(haven::is.labelled), labelled_ascii)
     )
   }
 
   tibble::as_tibble(pod)
 }
 
+# The first record of the 2023 file has a blank id_dom. Fill it from another
+# record of the same family, so each household keeps one id.
+repair_id_dom <- function(pod) {
+  if (!all(c("id_dom", "id_fam") %in% names(pod))) {
+    return(pod)
+  }
+  blank <- pod$id_dom == ""
+  if (any(blank)) {
+    known <- !blank
+    pod$id_dom[blank] <- pod$id_dom[known][
+      match(pod$id_fam[blank], pod$id_fam[known])
+    ]
+  }
+  pod
+}
+
 # Convert an SPSS labelled vector to an ASCII-clean factor.
 labelled_ascii <- function(x) {
+  if (is.character(x)) {
+    x <- recode_sim_nao(x)
+  }
   x <- haven::as_factor(x)
   forcats::fct_relabel(x, stringi::stri_trans_general, id = "Latin-ASCII")
+}
+
+# Some 2023 text columns store "S"/"N" and use "" or "NULL" for missing, while
+# their value labels key Sim/Não on other codes. Map them onto the labels.
+recode_sim_nao <- function(x) {
+  labels <- attr(x, "labels")
+  x[x %in% c("", "NULL")] <- NA
+  names_ascii <- stringi::stri_trans_general(names(labels), "Latin-ASCII")
+  if (!setequal(names_ascii, c("Sim", "Nao"))) {
+    return(x)
+  }
+  sim <- labels[[which(names_ascii == "Sim")]]
+  nao <- labels[[which(names_ascii == "Nao")]]
+  x[x %in% "S"] <- sim
+  x[x %in% "N"] <- nao
+  x
 }
 
 #' Build a survey design from POD microdata
 #'
 #' Wraps [survey::svydesign()] with the expansion weights and strata of
 #' the requested analysis level. The POD design is stratified by survey zone
-#' (`zona`); person, household, and family levels are de-duplicated to one record
-#' per unit before weighting, while the trip level keeps every trip record.
+#' (`zona`). The person, household, and family levels keep one record per unit
+#' (`id_pess`, `id_dom`, `id_fam`), so a filtered subset still counts every unit
+#' it contains. The trip level keeps every record with a positive trip weight,
+#' which drops people who made no trips.
 #'
 #' @param data POD microdata, as returned by [read_od_microdata()].
 #' @param level Analysis level. One of `"person"`, `"household"`, `"family"`, or
 #'   `"trip"`. See [od_microdata_levels()].
 #'
 #' @return A [survey::svydesign()] object.
-#' @importFrom rlang .data
 #' @export
 #'
 #' @examples
 #' \dontrun{
-#' md <- read_od_microdata()
+#' md <- read_od_microdata(year = 2023)
 #' design <- od_survey_design(md, level = "household")
 #' survey::svymean(~idade, design, na.rm = TRUE)
 #' }
@@ -268,8 +316,12 @@ od_survey_design <- function(
     )
   }
 
-  if (!is.null(spec$id)) {
-    data <- dplyr::distinct(data, .data[[spec$id]], .keep_all = TRUE)
+  if (is.null(spec$id)) {
+    # People without trips have no trip weight: NA in 2017, 0 in 2023.
+    keep <- data[[spec$weight]] > 0
+    data <- data[!is.na(keep) & keep, ]
+  } else {
+    data <- data[!duplicated(data[[spec$id]]), ]
   }
 
   survey::svydesign(
