@@ -1,4 +1,4 @@
-# odsp
+# odsp <img src="man/figures/logo.png" align="right" height="139" alt="odsp hex logo" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/viniciusoike/odsp/workflows/R-CMD-check/badge.svg)](https://github.com/viniciusoike/odsp/actions)
