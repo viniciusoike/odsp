@@ -1,6 +1,6 @@
 Package: odsp
 Title: Access the São Paulo Origin-Destination Survey
-Version: 0.0.1
+Version: 0.1.0
 Authors@R:
     person("Vinicius", "Oike", email = "viniciusor@ekio.io", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0009-0005-8015-9189"))
