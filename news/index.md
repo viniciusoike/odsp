@@ -1,6 +1,6 @@
 # Changelog
 
-## odsp (development version)
+## odsp 0.1.0
 
 - Added the 2023 survey year. `read_od_table(year = 2023)` and
   `download_od_table(year = 2023)` serve the 2023 zone table, with the
