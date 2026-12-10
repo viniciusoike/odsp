@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/viniciusoike/odsp/blob/master/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/viniciusoike/odsp/blob/v0.1.0/DESCRIPTION)
 
 Oike V (2026). *odsp: Access the São Paulo Origin-Destination Survey*. R
 package version 0.1.0, <https://github.com/viniciusoike/odsp>.
