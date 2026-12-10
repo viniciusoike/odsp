@@ -18,8 +18,8 @@ library(odsp)
 ```
 
 Every reader takes a `year` argument, and two survey years are
-available. 2023 has zone tables, boundaries, and microdata. Its travel
-tables are not available yet.
+available. 2023 has zone tables, travel tables, boundaries, and
+microdata.
 
 ``` r
 
@@ -52,7 +52,7 @@ list_od_tables()
 #>  9 motive       travel Daily trips attracted by trip motive.                    
 #> 10 mode         travel Daily trips attracted by main transport mode.            
 #> 11 od           travel Daily origin-destination trip flows.                     
-#> 12 time         travel Average travel time by trip type.
+#> 12 time         travel Average travel time by trip type and origin zone.
 ```
 
 ## Aggregated tables

@@ -1,8 +1,9 @@
 # Read the São Paulo Origin-Destination travel tables
 
 Imports the travel-level POD tables: trip motive, transport mode,
-origin-destination flows, and travel time. Travel tables are available
-for 2017 only; 2023 raises an error.
+origin-destination flows, and travel time. Both survey years have travel
+tables with the same structure. 2023 covers 527 zones and 2017 covers
+517.
 
 ## Usage
 
@@ -38,8 +39,14 @@ read_od_travel_table(year = 2017, geo = FALSE, tables = "all", refresh = FALSE)
 ## Value
 
 A named `list` of
-[tibble](https://tibble.tidyverse.org/reference/tibble.html)s (or `sf`
-objects when `geo = TRUE`).
+[tibble](https://tibble.tidyverse.org/reference/tibble.html)s. With
+`geo = TRUE`, `travel_time` is an `sf` object.
+
+## Details
+
+Travel time (`travel_time`) is the trip-weighted mean trip duration, in
+minutes, by origin zone and trip type (`transport_mode`). A zone with no
+trips of a type has `0`.
 
 ## Examples
 

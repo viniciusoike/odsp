@@ -74,7 +74,7 @@
 </ol>
 <p>The aggregated tables are <em>derived</em> (editorial groupings built on the original Metrô-SP categories); their definitions are documented in <code>od_dictionary</code>. For the original, unaggregated data, use the microdata.</p>
 <p>Tables, the 2023 boundaries, and the microdata are downloaded on first use and cached on disk (see <code><a href="reference/od_cache_dir.html">od_cache_dir()</a></code>), so later calls work offline.</p>
-<p>Two survey years are available, 2017 and 2023. 2023 has zone tables and boundaries with the same columns as 2017, plus microdata. Its travel tables are not available yet.</p>
+<p>Two survey years are available, 2017 and 2023. 2023 has zone tables, travel tables, and boundaries with the same columns as 2017, plus microdata.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -107,6 +107,7 @@
 <span></span>
 <span><span class="co"># Travel tables (trip motive, mode, origin-destination, time)</span></span>
 <span><span class="va">travel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_od_travel_table.html">read_od_travel_table</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">travel_2023</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_od_travel_table.html">read_od_travel_table</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Spatial boundaries</span></span>
 <span><span class="va">zones</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_od_zones.html">read_od_zones</a></span><span class="op">(</span><span class="op">)</span></span>

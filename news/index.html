@@ -39,7 +39,9 @@
 <li>Built the 2023 zone table from Metrô’s revised site tables of 19 February
 <ol start="2025" style="list-style-type: decimal"><li></li>
 </ol></li>
-<li>Changed <code><a href="../reference/read_od_travel_table.html">read_od_travel_table()</a></code> and <code><a href="../reference/download_od_table.html">download_od_travel_table()</a></code> to error for 2023, which has no travel tables in odsp yet.</li>
+<li>Added the 2023 travel tables. <code>read_od_travel_table(year = 2023)</code> and <code>download_od_travel_table(year = 2023)</code> serve them with the same structure as
+<ol start="2017" style="list-style-type: decimal"><li>Travel time is the trip-weighted mean duration by origin zone.</li>
+</ol></li>
 <li>Added the 2023 microdata. <code>download_od_microdata(2023)</code> and <code>read_od_microdata(year = 2023)</code> fetch Metrô’s revised release of 19 February 2025 (about 200 MB).</li>
 <li>Fixed <code><a href="../reference/read_od_microdata.html">read_od_microdata()</a></code> to fill the blank <code>id_dom</code> of the first 2023 record, so <code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> no longer counts that household twice.</li>
 <li>Changed <code><a href="../reference/download_od_microdata.html">download_od_microdata()</a></code> to allow up to an hour for the download and report the underlying error when it fails. <code>odsp.microdata_url</code> accepts a <code>{year}</code> placeholder.</li>

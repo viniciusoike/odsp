@@ -78,8 +78,8 @@ with the expansion weights and strata of each level.</li>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/viniciusoike/odsp" class="external-link">odsp</a></span><span class="op">)</span></span></code></pre></div>
 <p>Every reader takes a <code>year</code> argument, and two survey years
-are available. 2023 has zone tables, boundaries, and microdata. Its
-travel tables are not available yet.</p>
+are available. 2023 has zone tables, travel tables, boundaries, and
+microdata.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/od_available_years.html">od_available_years</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2017 2023</span></span></code></pre></div>
@@ -105,7 +105,7 @@ tables, which you can select in <code><a href="../reference/read_od_travel_table
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> motive       travel Daily trips attracted by trip motive.                    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> mode         travel Daily trips attracted by main transport mode.            </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> od           travel Daily origin-destination trip flows.                     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> time         travel Average travel time by trip type.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> time         travel Average travel time by trip type and origin zone.</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="aggregated-tables">Aggregated tables<a class="anchor" aria-label="anchor" href="#aggregated-tables"></a>

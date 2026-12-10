@@ -39,7 +39,7 @@ Invisibly, a character vector of cached file paths.
 
 `download_od_table()` fetches both the plain and geometry-joined zone
 tables; `download_od_travel_table()` does the same for the travel
-tables, which are available for 2017 only.
+tables.
 
 ## Examples
 

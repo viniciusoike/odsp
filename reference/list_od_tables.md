@@ -34,5 +34,5 @@ list_od_tables()
 #>  9 motive       travel Daily trips attracted by trip motive.                    
 #> 10 mode         travel Daily trips attracted by main transport mode.            
 #> 11 od           travel Daily origin-destination trip flows.                     
-#> 12 time         travel Average travel time by trip type.                        
+#> 12 time         travel Average travel time by trip type and origin zone.        
 ```
