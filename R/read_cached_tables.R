@@ -5,8 +5,8 @@
 # sources by the build pipeline in the odsp-data repo, not by this package.
 
 # Hosted assets for each survey year. File names are unique across years, so
-# the years never share a cache file. 2023 has no travel tables yet. The 2017
-# boundaries are bundled with the package; the 2023 ones are hosted.
+# the years never share a cache file. The 2017 boundaries are bundled with the
+# package; the 2023 ones are hosted.
 od_assets <- function(year) {
   switch(
     as.character(year),
@@ -21,7 +21,9 @@ od_assets <- function(year) {
       geo = "geo_pod_2023.rds",
       zones = "zones_2023.rds",
       districts = "districts_2023.rds",
-      municipalities = "cities_2023.rds"
+      municipalities = "cities_2023.rds",
+      travel = "tbl_pod_travel_2023.rds",
+      geo_travel = "geo_pod_travel_2023.rds"
     )
   )
 }

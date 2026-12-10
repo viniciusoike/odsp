@@ -29,9 +29,8 @@ the original, unaggregated data, use the microdata.
 Tables, the 2023 boundaries, and the microdata are downloaded on first use and
 cached on disk (see `od_cache_dir()`), so later calls work offline.
 
-Two survey years are available, 2017 and 2023. 2023 has zone tables and
-boundaries with the same columns as 2017, plus microdata. Its travel tables are
-not available yet.
+Two survey years are available, 2017 and 2023. 2023 has zone tables, travel
+tables, and boundaries with the same columns as 2017, plus microdata.
 
 ## Installation
 
@@ -64,6 +63,7 @@ pod_2023 <- read_od_table(year = 2023)
 
 # Travel tables (trip motive, mode, origin-destination, time)
 travel <- read_od_travel_table()
+travel_2023 <- read_od_travel_table(year = 2023)
 
 # Spatial boundaries
 zones <- read_od_zones()

@@ -101,13 +101,17 @@ read_od_table <- function(
 #' Read the São Paulo Origin-Destination travel tables
 #'
 #' Imports the travel-level POD tables: trip motive, transport mode,
-#' origin-destination flows, and travel time. Travel tables are available for
-#' 2017 only; 2023 raises an error.
+#' origin-destination flows, and travel time. Both survey years have travel
+#' tables with the same structure. 2023 covers 527 zones and 2017 covers 517.
+#'
+#' Travel time (`travel_time`) is the trip-weighted mean trip duration, in
+#' minutes, by origin zone and trip type (`transport_mode`). A zone with no
+#' trips of a type has `0`.
 #'
 #' @inheritParams read_od_table
 #'
-#' @return A named `list` of [tibble][tibble::tibble]s (or `sf` objects when
-#'   `geo = TRUE`).
+#' @return A named `list` of [tibble][tibble::tibble]s. With `geo = TRUE`,
+#'   `travel_time` is an `sf` object.
 #' @export
 #'
 #' @examples
@@ -139,8 +143,7 @@ read_od_travel_table <- function(
 #' working offline.
 #'
 #' `download_od_table()` fetches both the plain and geometry-joined zone tables;
-#' `download_od_travel_table()` does the same for the travel tables, which are
-#' available for 2017 only.
+#' `download_od_travel_table()` does the same for the travel tables.
 #'
 #' @param year Survey year. See [od_available_years()] for supported values.
 #' @param refresh If `TRUE`, re-download even when a cached copy exists.
@@ -218,7 +221,7 @@ list_od_tables <- function() {
     "motive"       , "travel" , "Daily trips attracted by trip motive."                                ,
     "mode"         , "travel" , "Daily trips attracted by main transport mode."                        ,
     "od"           , "travel" , "Daily origin-destination trip flows."                                 ,
-    "time"         , "travel" , "Average travel time by trip type."
+    "time"         , "travel" , "Average travel time by trip type and origin zone."
   )
 }
 

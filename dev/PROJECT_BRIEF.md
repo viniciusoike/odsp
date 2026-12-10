@@ -81,18 +81,17 @@ Release, add the year's entries to `od_data_manifest()`, and extend
 
 - **2017** is complete: tables, travel tables, boundaries, microdata and survey
   design. `R CMD check` is clean.
-- **2023** zone tables and boundaries are served from the `data-2023` Release
-  (`read_od_table(year = 2023)` returns 527 zones × 77 columns). 2023 travel
-  tables and microdata are not supported yet.
+- **2023** zone tables, travel tables and boundaries are served from the
+  `data-2023` Release (`read_od_table(year = 2023)` returns 527 zones × 77
+  columns), and `read_od_microdata(year = 2023)` reads Metrô's microdata.
 
 ## Next steps
 
 1. Re-point `shiny-pod-dashboard` at odsp as its data layer.
-2. Add the 2023 travel tables and microdata.
-3. Build a 2017–2023 zone crosswalk, the first step toward harmonizing all waves.
-4. Prepare for CRAN or rOpenSci: a second vignette on the microdata,
+2. Build a 2017–2023 zone crosswalk, the first step toward harmonizing all waves.
+3. Prepare for CRAN or rOpenSci: a second vignette on the microdata,
    `cran-comments.md`, and a submission pass.
-5. Consider exposing Metrô's original, unaggregated tables as a faithful layer
+4. Consider exposing Metrô's original, unaggregated tables as a faithful layer
    next to the derived ones.
 
 ## Key facts

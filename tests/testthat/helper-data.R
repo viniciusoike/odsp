@@ -21,6 +21,29 @@ fixture_sf <- function(data) {
   sf::st_sf(data, geom = sf::st_sfc(points, crs = 4326))
 }
 
+# A travel-table list with the same shape as the hosted ones.
+fixture_travel <- function(year, geo = FALSE) {
+  time <- tibble::tibble(
+    code_zone = c(1, 2, 3),
+    travel_time = c(1, 2, 3) * year
+  )
+  if (geo) {
+    time <- fixture_sf(time)
+  }
+  list(
+    travel_motive = list(motive = fixture_zone_table(year)),
+    travel_mode = list(mode = fixture_zone_table(year)),
+    travel_od = list(
+      origin_destination = tibble::tibble(
+        code_zone_origin = 1,
+        code_zone_destination = 2,
+        ntravel = year
+      )
+    ),
+    travel_time = time
+  )
+}
+
 fixture_assets <- function() {
   list(
     `2017` = list(
@@ -32,7 +55,9 @@ fixture_assets <- function() {
       geo_pod_2023.rds = fixture_sf(fixture_zone_table(2023)),
       zones_2023.rds = fixture_sf(fixture_zone_table(2023)),
       districts_2023.rds = fixture_sf(tibble::tibble(code_district = 1)),
-      cities_2023.rds = fixture_sf(tibble::tibble(code_muni = c(1, 2)))
+      cities_2023.rds = fixture_sf(tibble::tibble(code_muni = c(1, 2))),
+      tbl_pod_travel_2023.rds = fixture_travel(2023),
+      geo_pod_travel_2023.rds = fixture_travel(2023, geo = TRUE)
     )
   )
 }
