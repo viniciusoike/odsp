@@ -1,5 +1,8 @@
 # odsp (development version)
 
+* Added `read_od_crosswalk()`, the correspondence between the 2017 and 2023
+  zones from Metrô. It has weights from the 2022 census and the 2023 jobs to
+  carry 2017 totals to the 2023 zones.
 * Fixed `read_od_zones()`, `read_od_districts()`, and
   `read_od_municipalities()` failing for 2017 when called as `odsp::` without
   attaching the package.

@@ -17,7 +17,8 @@ of data.
    zone and by trip: population, demographics, education, income, cars, jobs,
    and travel.
 2. `read_od_zones()`, `read_od_districts()`, and `read_od_municipalities()`
-   return the survey boundaries as `sf` objects.
+   return the survey boundaries as `sf` objects, and `read_od_crosswalk()`
+   maps the 2017 zones to the 2023 zones.
 3. `read_od_microdata()` reads the household-travel microdata, and
    `od_survey_design()` builds a `survey` design with the expansion weights and
    strata of each level.
@@ -69,6 +70,9 @@ travel_2023 <- read_od_travel_table(year = 2023)
 zones <- read_od_zones()
 districts <- read_od_districts()
 zones_2023 <- read_od_zones(2023)
+
+# Crosswalk between the 2017 and 2023 zones
+xw <- read_od_crosswalk(from = 2017, to = 2023)
 
 # Variable dictionary for the aggregated tables
 od_dictionary
