@@ -65,3 +65,20 @@ test_that("od_dictionary documents the aggregated variables", {
   ))
   expect_gt(nrow(od_dictionary), 0)
 })
+
+test_that("2017 boundaries load when odsp is not attached", {
+  # Fresh session: catches lookups that only resolve via the search path.
+  # Uses the installed odsp, so it reflects the code after an install.
+  skip_on_cran()
+  classes <- callr::r(function() {
+    lapply(
+      list(
+        odsp::read_od_zones(2017),
+        odsp::read_od_districts(2017),
+        odsp::read_od_municipalities(2017)
+      ),
+      class
+    )
+  })
+  for (cls in classes) expect_true("sf" %in% cls)
+})

@@ -34,8 +34,8 @@ successor to the older `tidypod` package. Three data layers:
   (`read_cached_pod_tables()`, `read_cached_pod_travel_tables()`) that fetch the
   pre-built artifacts and shape them for the public readers. odsp is a pure
   serving layer; the raw-database build pipeline lives in the `odsp-data` repo.
-- `R/data.R` — roxygen docs for bundled datasets. `R/utils.R` —
-  `globalVariables()`.
+- `R/data.R` — roxygen docs for bundled datasets. Internal code refers to
+  them as `odsp::zones`: lazy data is not in the namespace.
 - `data/` — bundled `sf` boundaries + `od_dictionary` (`.rda`, xz).
 - `data-raw/` — scripts that build the **bundled** data (`shapes.R`,
   `dictionary.R`, `DATASET.R`). Needs the raw Metrô shapefiles, which are
