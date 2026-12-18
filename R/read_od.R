@@ -323,7 +323,9 @@ read_od_municipalities <- function(year = 2017) {
 #' In all eight split zones, the 2023 tables publish no resident figures for
 #' the other 2023 zones, only jobs. Compare residents of these areas at the
 #' 2017-zone level (crosswalk 2023 into 2017) rather than zone by zone in
-#' 2023, and expect large changes when you compare 2017 and 2023.
+#' 2023. Even then, the 2023 totals for 390, 413, and 453 likely miss the
+#' residents of the other 2023 zones, so growth computed for these three zones
+#' understates the change.
 #'
 #' @param from,to Survey years to translate zones from and to. See
 #'   [od_available_years()]; they must differ.
@@ -344,11 +346,12 @@ read_od_municipalities <- function(year = 2017) {
 #' read_od_table(2017) |>
 #'   dplyr::select(code_zone, hh, pop, jobs) |>
 #'   dplyr::inner_join(xw, by = c(code_zone = "code_zone_from")) |>
+#'   dplyr::group_by(code_zone_to) |>
 #'   dplyr::summarise(
 #'     hh = sum(hh * weight_pop),
 #'     pop = sum(pop * weight_pop),
 #'     jobs = sum(jobs * weight_jobs),
-#'     .by = code_zone_to
+#'     .groups = "drop"
 #'   )
 #' }
 read_od_crosswalk <- function(from = 2017, to = 2023, refresh = FALSE) {
