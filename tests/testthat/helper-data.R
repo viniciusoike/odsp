@@ -44,6 +44,33 @@ fixture_travel <- function(year, geo = FALSE) {
   )
 }
 
+# A two-direction crosswalk: one unchanged, one renumbered, and one split zone.
+fixture_crosswalk <- function() {
+  forward <- tibble::tibble(
+    year_from = 2017L,
+    year_to = 2023L,
+    code_zone_from = c(1, 2, 3, 3),
+    code_zone_to = c(1, 3, 4, 5),
+    name_zone_from = c("A", "B", "C", "C"),
+    name_zone_to = c("A", "B", "C", "C2"),
+    relation = c("unchanged", "renumbered", "split", "split"),
+    weight_pop = c(1, 1, 0.6, 0.4),
+    weight_jobs = c(1, 1, 0.9, 0.1)
+  )
+  backward <- tibble::tibble(
+    year_from = 2023L,
+    year_to = 2017L,
+    code_zone_from = forward$code_zone_to,
+    code_zone_to = forward$code_zone_from,
+    name_zone_from = forward$name_zone_to,
+    name_zone_to = forward$name_zone_from,
+    relation = forward$relation,
+    weight_pop = 1,
+    weight_jobs = 1
+  )
+  rbind(forward, backward)
+}
+
 fixture_assets <- function() {
   list(
     `2017` = list(
@@ -57,7 +84,8 @@ fixture_assets <- function() {
       districts_2023.rds = fixture_sf(tibble::tibble(code_district = 1)),
       cities_2023.rds = fixture_sf(tibble::tibble(code_muni = c(1, 2))),
       tbl_pod_travel_2023.rds = fixture_travel(2023),
-      geo_pod_travel_2023.rds = fixture_travel(2023, geo = TRUE)
+      geo_pod_travel_2023.rds = fixture_travel(2023, geo = TRUE),
+      crosswalk_2017_2023.csv.gz = fixture_crosswalk()
     )
   )
 }
