@@ -1,0 +1,129 @@
+---
+title: "Limits to comparing the 2017 and 2023 waves"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+The 2017 and 2023 surveys are independent samples of about 32,000 families
+each. The same code can tabulate both microdata files, but three things limit
+what a comparison between them shows. Family income grows fastest at the top
+of the distribution, where the survey is least reliable. The 2023 microdata
+and Metrô's published Table 5 disagree for a few families. Each zone also
+rests on a small sample.
+
+The figures below come from Metrô's microdata, read with
+`read_od_microdata()`. The 2023 file is the revision of 19 February 2025.
+
+## Family income grows fastest at the top
+
+`renda_fa` is the monthly income of the family. Metrô reports it in reais of
+April 2018 for the 2017 wave and in reais of October 2023 for the 2023 wave.
+The table converts 2017 to October 2023 reais with the national IPCA, a
+factor of about 1.354, and weights families by `fe_fam`.
+
+| Monthly family income | 2017 | 2023 | Change |
+|---|---:|---:|---:|
+| Mean | 4,882 | 6,279 | +28.6% |
+| Median | 3,904 | 4,368 | +11.9% |
+| 90th percentile | 8,799 | 11,638 | +32.3% |
+| 99th percentile | 22,336 | 38,254 | +71.3% |
+
+The higher the quantile, the larger the increase. Families above R$ 15,840
+a month, the top band of the 2023 Table 5, go from 2.7% to 5.5% of all
+families.
+
+The socioeconomic class in `criteriobr` moves the other way. Critério Brasil
+classifies a family by its assets and schooling, without using declared
+income.
+
+| Class | Share of families, 2017 | Share of families, 2023 | Mean income, 2017 | Mean income, 2023 |
+|---|---:|---:|---:|---:|
+| A | 5.1% | 4.1% | 16,217 | 29,629 |
+| B1 | 7.5% | 6.8% | 8,929 | 13,234 |
+| B2 | 27.0% | 23.6% | 5,578 | 7,683 |
+| C1 | 27.4% | 27.3% | 3,684 | 4,653 |
+| C2 | 22.0% | 29.0% | 2,675 | 3,033 |
+| D-E | 8.8% | 9.1% | 1,929 | 2,125 |
+
+The 2017 file leaves the class blank for 2.3% of families. By assets and
+schooling the population moved slightly down between the waves, while mean
+income rose in every class and almost doubled in class A. Families who
+declared their income show the same pattern, so imputation does not explain
+it. Metrô imputed the income of about half of the families in both waves.
+
+Treat this as a known limitation of the survey. An origin-destination survey
+is designed to measure travel, and it records income mainly to classify
+families. Household surveys in general measure the top of the income
+distribution poorly, including IBGE's PNAD Contínua. A change between waves in
+the share of high-income families is therefore weak evidence of a real change.
+The median and the lower bands are more stable, and comparisons between zones
+within one wave are not affected.
+
+The chunk below reproduces the two means.
+
+```{r income, eval = FALSE}
+library(odsp)
+library(dplyr)
+
+# IPCA index, April 2018 to October 2023
+ipca <- 6716.74 / 4961.84
+
+family_income <- function(year, factor) {
+  read_od_microdata(year = year, labelled = FALSE) |>
+    distinct(id_fam, fe_fam, renda_fa) |>
+    transmute(wave = year, fe_fam, income = renda_fa * factor)
+}
+
+bind_rows(family_income(2017, ipca), family_income(2023, 1)) |>
+  summarise(mean = weighted.mean(income, fe_fam), .by = wave)
+```
+
+## The 2023 microdata and Table 5 disagree for 24 families
+
+Metrô's Table 5 counts residents by family income band and zone. In 2017 the
+microdata reproduces every cell of that table. In 2023 it reproduces the
+population of every zone, but 28 zone and band cells differ, in 14 zones.
+
+The families behind the difference have `cd_renfa` equal to 4, which marks an
+income imputed as the mean of the zone. In each of the 14 zones, the
+difference equals the expanded number of residents in those families, and
+Table 5 counts them in a different band.
+
+| Zone | Residents | Families in the sample | Band in the microdata | Band in Table 5 |
+|---|---:|---:|---|---|
+| 288 | 3,568 | 6 | 5,280 to 10,560 | 2,640 to 5,280 |
+| 445 | 3,536 | 3 | 5,280 to 10,560 | 2,640 to 5,280 |
+| 434 | 1,981 | 1 | 5,280 to 10,560 | 2,640 to 5,280 |
+| 220 | 1,272 | 2 | 5,280 to 10,560 | 2,640 to 5,280 |
+| 403 | 1,227 | 2 | 2,640 to 5,280 | up to 2,640 |
+
+The other nine zones are 67, 68, 200, 238, 250, 424, 431, 509 and 515. Across
+the region the largest difference in one band is about 10,360 residents, out
+of 21.2 million. Estimates built from the microdata follow `renda_fa` and
+will not match Table 5 in these cells.
+
+## Each zone rests on a small sample
+
+Both waves interviewed at least 30 families in every zone with residents.
+
+| Sample per zone | 2017 | 2023 |
+|---|---:|---:|
+| Zones with residents in the sample | 492 of 517 | 492 of 527 |
+| Families, median | 54 | 53 |
+| People, median | 152 | 141 |
+| Trips by destination zone, median | 263 | 191 |
+
+A zone's age or income distribution spreads about 50 families over several
+categories, so the difference between two waves in one category of one zone
+is mostly sampling noise. Trips are also clustered within people and
+families, which makes the effective sample smaller than the number of trips.
+
+For a comparison between waves, aggregate zones into districts or
+municipalities, or use broader categories. `od_survey_design()` builds a
+`survey` design with the expansion weights and strata, and the `survey`
+package then gives standard errors for each estimate.
