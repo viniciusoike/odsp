@@ -23,6 +23,11 @@ reference:
   - read_od_districts
   - read_od_municipalities
 
+- title: Zone crosswalk
+  desc: Translate zones between survey years.
+  contents:
+  - read_od_crosswalk
+
 - title: Microdata and survey designs
   desc: >
     Download Metrô's microdata, read it, and build weighted `survey`

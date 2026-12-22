@@ -23,7 +23,8 @@ od_assets <- function(year) {
       districts = "districts_2023.rds",
       municipalities = "cities_2023.rds",
       travel = "tbl_pod_travel_2023.rds",
-      geo_travel = "geo_pod_travel_2023.rds"
+      geo_travel = "geo_pod_travel_2023.rds",
+      crosswalk = "crosswalk_2017_2023.csv.gz"
     )
   )
 }
@@ -100,4 +101,13 @@ read_cached_pod_travel_tables <- function(
     dat <- dat[keep]
   }
   dat
+}
+
+# Zone crosswalk: both directions in one file, hosted with 2023.
+read_cached_crosswalk <- function(refresh = FALSE) {
+  vroom::vroom(
+    od_cache_fetch(od_assets(2023)$crosswalk, 2023, refresh = refresh),
+    col_types = "iiddcccdd",
+    show_col_types = FALSE
+  )
 }

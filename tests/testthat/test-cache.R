@@ -69,7 +69,8 @@ test_that("the data manifest lists every hosted table asset by year", {
       "districts_2023.rds",
       "cities_2023.rds",
       "geo_pod_travel_2023.rds",
-      "tbl_pod_travel_2023.rds"
+      "tbl_pod_travel_2023.rds",
+      "crosswalk_2017_2023.csv.gz"
     )
   )
   for (spec in unlist(m, recursive = FALSE)) {
