@@ -28,7 +28,10 @@ households still count in the standard errors.
 \details{
 To estimate for a subpopulation, build the design from the full microdata and
 then call \code{\link[=subset]{subset()}} on it. Filtering the data first can leave a zone with a
-single household, and \code{survey} then stops by default.
+single household, and \code{survey} then stops by default. The household and family
+levels keep the first record of each unit, so personal traits such as \code{idade}
+describe one member only. To select units by a trait of any member, compute an
+indicator on the full microdata first, as in the example.
 
 The standard errors take the expansion weights as fixed. Metrô also
 stratified both samples by household income, but the microdata does not
@@ -37,7 +40,13 @@ identify those strata, so the design cannot use them.
 \examples{
 \dontrun{
 md <- read_od_microdata(year = 2023)
-design <- od_survey_design(md, level = "household")
+design <- od_survey_design(md, level = "person")
 survey::svymean(~idade, design, na.rm = TRUE)
+
+# Households with any member aged 60 or older
+md$one <- 1
+md$has_elder <- ave(md$idade >= 60, md$id_dom, FUN = any)
+households <- od_survey_design(md, level = "household")
+survey::svytotal(~one, subset(households, has_elder))
 }
 }

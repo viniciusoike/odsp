@@ -1,8 +1,9 @@
 # odsp 0.1.1
 
 * Fixed `od_survey_design()` to cluster by household (`id_dom`). Standard errors
-  at the person and trip levels were too small, because the design treated
-  members and trips of one household as independent. The trip level now also
+  at the person, family, and trip levels were too small, because the design
+  treated members, families, and trips of one household as independent. At the
+  family level the change matters mostly for totals. The trip level now also
   counts the sampled households that made no trips. Point estimates do not
   change. The input must now contain `id_dom`, without blank ids (#13).
 * Added `read_od_crosswalk()`, the correspondence between the 2017 and 2023
