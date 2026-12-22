@@ -74,7 +74,7 @@ test_that("od_survey_design treats the household as the sampling unit", {
     fe_dom = 10
   )
   people <- households[rep(1:6, each = 3), ]
-  people$id_fam <- people$id_dom
+  people$id_fam <- 1:18
   people$id_pess <- 1:18
   people$fe_fam <- 10
   people$fe_pess <- 10
@@ -176,6 +176,35 @@ test_that("od_survey_design keeps only trip records at the trip level", {
   des <- od_survey_design(df, level = "trip")
   expect_equal(nrow(des), 2L)
   expect_equal(sum(stats::weights(des)), 12)
+})
+
+test_that("od_survey_design counts households without trips in the trip variance", {
+  skip_if_not_installed("survey")
+  # Households 3 and 6 made no trips, but they are part of the sample.
+  df <- data.frame(
+    zona = c(1, 1, 1, 1, 2, 2, 2),
+    id_dom = c(1, 1, 2, 3, 4, 5, 6),
+    fe_via = c(10, 20, 10, NA, 5, 15, 0),
+    trip = 1
+  )
+  des <- od_survey_design(df, level = "trip")
+  total <- survey::svytotal(~trip, des)
+  # Trips expanded by household; each zone adds n * var(household totals).
+  expected <- sqrt(3 * var(c(30, 10, 0)) + 3 * var(c(5, 15, 0)))
+  expect_equal(as.numeric(stats::coef(total)), 60)
+  expect_equal(as.numeric(survey::SE(total)), expected)
+})
+
+test_that("od_survey_design rejects missing or blank household ids", {
+  skip_if_not_installed("survey")
+  df <- data.frame(zona = 1, id_pess = 1:3, fe_pess = 10)
+  for (bad in list("", "  ", NA)) {
+    df$id_dom <- c("a", "b", bad)
+    expect_error(
+      od_survey_design(df, level = "person"),
+      class = "odsp_design_error"
+    )
+  }
 })
 
 test_that("read_od_microdata keeps the first-record flags numeric", {

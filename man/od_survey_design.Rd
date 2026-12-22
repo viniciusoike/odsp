@@ -22,7 +22,8 @@ the requested analysis level. The POD design is stratified by survey zone
 households and interviews everyone in them. The person, household, and family
 levels keep one record per unit (\code{id_pess}, \code{id_dom}, \code{id_fam}), so a filtered
 subset still counts every unit it contains. The trip level keeps every record
-with a positive trip weight, which drops people who made no trips.
+with a positive trip weight, which drops people who made no trips. Their
+households still count in the standard errors.
 }
 \details{
 To estimate for a subpopulation, build the design from the full microdata and

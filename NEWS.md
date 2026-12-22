@@ -8,8 +8,9 @@
   attaching the package.
 * Fixed `od_survey_design()` to cluster by household (`id_dom`). Standard errors
   at the person and trip levels were too small, because the design treated
-  members and trips of one household as independent. Point estimates do not
-  change. The input must now contain `id_dom` (#13).
+  members and trips of one household as independent. The trip level now also
+  counts the sampled households that made no trips. Point estimates do not
+  change. The input must now contain `id_dom`, without blank ids (#13).
 
 # odsp 0.1.0
 
