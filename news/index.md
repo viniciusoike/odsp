@@ -1,5 +1,15 @@
 # Changelog
 
+## odsp (development version)
+
+- Fixed
+  [`read_od_zones()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md),
+  [`read_od_districts()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md),
+  and
+  [`read_od_municipalities()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md)
+  failing for 2017 when called as `odsp::` without attaching the
+  package.
+
 ## odsp 0.1.0
 
 - Added the 2023 survey year. `read_od_table(year = 2023)` and
