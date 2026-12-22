@@ -272,10 +272,19 @@ recode_sim_nao <- function(x) {
 #'
 #' Wraps [survey::svydesign()] with the expansion weights and strata of
 #' the requested analysis level. The POD design is stratified by survey zone
-#' (`zona`). The person, household, and family levels keep one record per unit
-#' (`id_pess`, `id_dom`, `id_fam`), so a filtered subset still counts every unit
-#' it contains. The trip level keeps every record with a positive trip weight,
-#' which drops people who made no trips.
+#' (`zona`) and clustered by household (`id_dom`), because the survey samples
+#' households and interviews everyone in them. The person, household, and family
+#' levels keep one record per unit (`id_pess`, `id_dom`, `id_fam`), so a filtered
+#' subset still counts every unit it contains. The trip level keeps every record
+#' with a positive trip weight, which drops people who made no trips.
+#'
+#' To estimate for a subpopulation, build the design from the full microdata and
+#' then call [subset()] on it. Filtering the data first can leave a zone with a
+#' single household, and `survey` then stops by default.
+#'
+#' The standard errors take the expansion weights as fixed. Metrô also
+#' stratified both samples by household income, but the microdata does not
+#' identify those strata, so the design cannot use them.
 #'
 #' @param data POD microdata, as returned by [read_od_microdata()].
 #' @param level Analysis level. One of `"person"`, `"household"`, `"family"`, or
@@ -306,7 +315,10 @@ od_survey_design <- function(
     trip = list(weight = "fe_via", id = NULL)
   )
 
-  missing_cols <- setdiff(c(spec$weight, spec$id, "zona"), names(data))
+  missing_cols <- setdiff(
+    unique(c(spec$weight, spec$id, "zona", "id_dom")),
+    names(data)
+  )
   if (length(missing_cols) > 0) {
     stop(
       "`data` is missing expected column(s): ",
@@ -325,7 +337,7 @@ od_survey_design <- function(
   }
 
   survey::svydesign(
-    ids = ~1,
+    ids = ~id_dom,
     weights = stats::reformulate(spec$weight),
     strata = ~zona,
     data = data

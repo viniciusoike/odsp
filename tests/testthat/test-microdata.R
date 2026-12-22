@@ -52,6 +52,7 @@ test_that("od_survey_design validates required columns", {
 test_that("od_survey_design builds a weighted, stratified design", {
   skip_if_not_installed("survey")
   df <- data.frame(
+    id_dom = 1:4,
     id_pess = 1:4,
     f_pess = 1,
     fe_pess = c(10, 20, 30, 40),
@@ -60,6 +61,41 @@ test_that("od_survey_design builds a weighted, stratified design", {
   des <- od_survey_design(df, level = "person")
   expect_s3_class(des, "survey.design")
   expect_equal(sum(stats::weights(des)), 100)
+})
+
+test_that("od_survey_design treats the household as the sampling unit", {
+  skip_if_not_installed("survey")
+  # Everyone in a household is alike, so each extra member adds no information
+  # and the standard error must equal that of the household means.
+  households <- data.frame(
+    zona = c(1, 1, 1, 2, 2, 2),
+    id_dom = 1:6,
+    y = c(1, 4, 9, 2, 3, 8),
+    fe_dom = 10
+  )
+  people <- households[rep(1:6, each = 3), ]
+  people$id_fam <- people$id_dom
+  people$id_pess <- 1:18
+  people$fe_fam <- 10
+  people$fe_pess <- 10
+  people$fe_via <- 10
+
+  se <- function(level) {
+    des <- od_survey_design(people, level = level)
+    as.numeric(survey::SE(survey::svymean(~y, des)))
+  }
+  # Two strata of 3 households: SE = sqrt(sum((1/2)^2 * var / 3)).
+  expected <- sqrt((var(c(1, 4, 9)) + var(c(2, 3, 8))) / 12)
+  for (level in od_microdata_levels()) {
+    expect_equal(se(level), expected, info = level)
+  }
+})
+
+test_that("od_survey_design requires the household id at every level", {
+  skip_if_not_installed("survey")
+  df <- data.frame(id_pess = 1:2, fe_pess = 10, fe_via = 5, zona = 1)
+  expect_error(od_survey_design(df, level = "person"), "id_dom")
+  expect_error(od_survey_design(df, level = "trip"), "id_dom")
 })
 
 test_that("read_od_microdata lowercases mixed-case column names", {
@@ -134,6 +170,7 @@ test_that("od_survey_design keeps only trip records at the trip level", {
   # People without trips have no trip weight: NA in 2017, 0 in 2023.
   df <- data.frame(
     zona = c(1, 1, 2, 2),
+    id_dom = 1:4,
     fe_via = c(5, NA, 0, 7)
   )
   des <- od_survey_design(df, level = "trip")

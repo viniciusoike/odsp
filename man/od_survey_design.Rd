@@ -18,10 +18,20 @@ A \code{\link[survey:svydesign]{survey::svydesign()}} object.
 \description{
 Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with the expansion weights and strata of
 the requested analysis level. The POD design is stratified by survey zone
-(\code{zona}). The person, household, and family levels keep one record per unit
-(\code{id_pess}, \code{id_dom}, \code{id_fam}), so a filtered subset still counts every unit
-it contains. The trip level keeps every record with a positive trip weight,
-which drops people who made no trips.
+(\code{zona}) and clustered by household (\code{id_dom}), because the survey samples
+households and interviews everyone in them. The person, household, and family
+levels keep one record per unit (\code{id_pess}, \code{id_dom}, \code{id_fam}), so a filtered
+subset still counts every unit it contains. The trip level keeps every record
+with a positive trip weight, which drops people who made no trips.
+}
+\details{
+To estimate for a subpopulation, build the design from the full microdata and
+then call \code{\link[=subset]{subset()}} on it. Filtering the data first can leave a zone with a
+single household, and \code{survey} then stops by default.
+
+The standard errors take the expansion weights as fixed. Metrô also
+stratified both samples by household income, but the microdata does not
+identify those strata, so the design cannot use them.
 }
 \examples{
 \dontrun{
