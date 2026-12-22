@@ -36,6 +36,7 @@
 <h2 class="pkg-version" data-toc-text="development version" id="odsp-development-version">odsp (development version)<a class="anchor" aria-label="anchor" href="#odsp-development-version"></a></h2>
 <ul><li>Added <code><a href="../reference/read_od_crosswalk.html">read_od_crosswalk()</a></code>, the correspondence between the 2017 and 2023 zones from Metrô. It has weights from the 2022 census and the 2023 jobs to carry 2017 totals to the 2023 zones.</li>
 <li>Fixed <code><a href="../reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="../reference/read_od_zones.html">read_od_districts()</a></code>, and <code><a href="../reference/read_od_zones.html">read_od_municipalities()</a></code> failing for 2017 when called as <code>odsp::</code> without attaching the package.</li>
+<li>Fixed <code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> to cluster by household (<code>id_dom</code>). Standard errors at the person and trip levels were too small, because the design treated members and trips of one household as independent. The trip level now also counts the sampled households that made no trips. Point estimates do not change. The input must now contain <code>id_dom</code>, without blank ids (<a href="https://github.com/viniciusoike/odsp/issues/13" class="external-link">#13</a>).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="odsp-010">odsp 0.1.0<a class="anchor" aria-label="anchor" href="#odsp-010"></a></h2>

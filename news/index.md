@@ -14,6 +14,14 @@
   [`read_od_municipalities()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md)
   failing for 2017 when called as `odsp::` without attaching the
   package.
+- Fixed
+  [`od_survey_design()`](https://viniciusoike.github.io/odsp/reference/od_survey_design.md)
+  to cluster by household (`id_dom`). Standard errors at the person and
+  trip levels were too small, because the design treated members and
+  trips of one household as independent. The trip level now also counts
+  the sampled households that made no trips. Point estimates do not
+  change. The input must now contain `id_dom`, without blank ids
+  ([\#13](https://github.com/viniciusoike/odsp/issues/13)).
 
 ## odsp 0.1.0
 

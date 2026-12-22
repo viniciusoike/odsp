@@ -187,7 +187,8 @@ od_microdata_levels()
 
 md <- read_od_microdata(year = 2023)
 
-# Build a weighted, zone-stratified design at the person level
+# Build a weighted design at the person level, with zone strata and household
+# clusters
 design <- od_survey_design(md, level = "person")
 
 # Estimate population quantities with the survey package

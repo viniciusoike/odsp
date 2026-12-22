@@ -214,7 +214,8 @@ of the level you want to analyse.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_od_microdata.html">read_od_microdata</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Build a weighted, zone-stratified design at the person level</span></span>
+<span><span class="co"># Build a weighted design at the person level, with zone strata and household</span></span>
+<span><span class="co"># clusters</span></span>
 <span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/od_survey_design.html">od_survey_design</a></span><span class="op">(</span><span class="va">md</span>, level <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Estimate population quantities with the survey package</span></span>
