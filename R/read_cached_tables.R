@@ -33,9 +33,9 @@ read_od_boundaries <- function(layer, year) {
   if (year == 2017L) {
     bundled <- switch(
       layer,
-      zones = zones,
-      districts = districts,
-      municipalities = cities
+      zones = odsp::zones,
+      districts = odsp::districts,
+      municipalities = odsp::cities
     )
     return(sf::st_as_sf(bundled))
   }

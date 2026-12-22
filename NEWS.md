@@ -1,3 +1,9 @@
+# odsp (development version)
+
+* Fixed `read_od_zones()`, `read_od_districts()`, and
+  `read_od_municipalities()` failing for 2017 when called as `odsp::` without
+  attaching the package.
+
 # odsp 0.1.0
 
 * Added the 2023 survey year. `read_od_table(year = 2023)` and
