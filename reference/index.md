@@ -27,6 +27,13 @@ are downloaded on first use.
   [`read_od_municipalities()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md)
   : Read POD spatial boundaries
 
+## Zone crosswalk
+
+Translate zones between survey years.
+
+- [`read_od_crosswalk()`](https://viniciusoike.github.io/odsp/reference/read_od_crosswalk.md)
+  : Read the 2017-2023 zone crosswalk
+
 ## Microdata and survey designs
 
 Download Metrô’s microdata, read it, and build weighted `survey`

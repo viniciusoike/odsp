@@ -68,7 +68,7 @@
 <li>
 <code><a href="reference/read_od_table.html">read_od_table()</a></code> and <code><a href="reference/read_od_travel_table.html">read_od_travel_table()</a></code> return curated summaries by zone and by trip: population, demographics, education, income, cars, jobs, and travel.</li>
 <li>
-<code><a href="reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="reference/read_od_zones.html">read_od_districts()</a></code>, and <code><a href="reference/read_od_zones.html">read_od_municipalities()</a></code> return the survey boundaries as <code>sf</code> objects.</li>
+<code><a href="reference/read_od_zones.html">read_od_zones()</a></code>, <code><a href="reference/read_od_zones.html">read_od_districts()</a></code>, and <code><a href="reference/read_od_zones.html">read_od_municipalities()</a></code> return the survey boundaries as <code>sf</code> objects, and <code><a href="reference/read_od_crosswalk.html">read_od_crosswalk()</a></code> maps the 2017 zones to the 2023 zones.</li>
 <li>
 <code><a href="reference/read_od_microdata.html">read_od_microdata()</a></code> reads the household-travel microdata, and <code><a href="reference/od_survey_design.html">od_survey_design()</a></code> builds a <code>survey</code> design with the expansion weights and strata of each level.</li>
 </ol>
@@ -113,6 +113,9 @@
 <span><span class="va">zones</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_od_zones.html">read_od_zones</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">districts</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_od_zones.html">read_od_districts</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">zones_2023</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_od_zones.html">read_od_zones</a></span><span class="op">(</span><span class="fl">2023</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Crosswalk between the 2017 and 2023 zones</span></span>
+<span><span class="va">xw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_od_crosswalk.html">read_od_crosswalk</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fl">2017</span>, to <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Variable dictionary for the aggregated tables</span></span>
 <span><span class="va">od_dictionary</span></span>
