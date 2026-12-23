@@ -11,10 +11,12 @@ knitr::opts_chunk$set(
 
 The 2017 and 2023 surveys are independent samples of about 32,000 families
 each, drawn on different zone systems. To compare them, first move one wave
-onto the zones of the other with `read_od_crosswalk()`. Three limits then
-remain. Family income grows fastest at the top of the distribution, where the
-survey is least reliable. The 2023 microdata and Metrô's published Table 5
-disagree for a few families. Each zone also rests on a small sample.
+onto the zones of the other with `read_od_crosswalk()`. Four limits then
+remain. The weights that expand trips treat some modes differently in each
+wave, which changes part of the mode shift. Family income grows fastest at the
+top of the distribution, where the survey is least reliable. The 2023 microdata
+and Metrô's published Table 5 disagree for a few families. Each zone also rests
+on a small sample.
 
 ## Put both waves on the same zones
 
@@ -86,6 +88,66 @@ three 2017 zones understates the change.
 
 ## Limits to the comparison
 
+### Trip weights changed for some modes
+
+The trip weight `fe_via` is the person weight `fe_pess` times a factor that
+depends on the main mode of the trip (`modoprin`). Metrô's reports for both
+waves say that it adjusted the trip estimates to the daily passengers of
+Metrô, CPTM, EMTU and SPTrans. They do not give the factors, but the ratio of
+the two weights in the microdata shows them.
+
+| Main mode | Factor, 2017 | Factor, 2023 |
+|---|---:|---:|
+| Train | 1.395 | 1.292 |
+| São Paulo municipal bus | 1.233 | 1.247 |
+| Metropolitan bus | 0.795 | 0.359 |
+| Bicycle | 1.644 | 2.495 |
+| All other modes | 1.133 | 1.181 |
+
+The factors for metropolitan buses and bicycles changed most, and they reverse
+the direction of change for both. Metropolitan bus trips fall from 0.69 to 0.51
+million a day with `fe_via` and rise from 0.86 to 1.43 million with `fe_pess`.
+Bicycle trips rise 25% with `fe_via` and fall 18% with `fe_pess`.
+
+The mode shares below use each weight in turn. The last two columns give the
+change in percentage points.
+
+| Mode | 2017, `fe_via` | 2023, `fe_via` | 2017, `fe_pess` | 2023, `fe_pess` | Change, `fe_via` | Change, `fe_pess` |
+|---|---:|---:|---:|---:|---:|---:|
+| Collective | 36.4% | 34.4% | 35.9% | 36.2% | -2.0 | +0.3 |
+| Individual | 30.9% | 36.1% | 31.3% | 35.5% | +5.2 | +4.2 |
+| Walking | 31.8% | 28.2% | 32.2% | 27.7% | -3.6 | -4.4 |
+| Bicycle | 0.9% | 1.3% | 0.6% | 0.6% | +0.4 | 0.0 |
+
+The fall in total trips, the gain of individual transport and the loss of
+walking hold with both weights. The fall of the collective share and the rise
+of cycling depend on the factors. With `fe_pess`, the 95% confidence interval
+for the change in the collective share runs from -0.6 to +1.2 points.
+
+Use `fe_via` to match Metrô's published totals. For collective transport it is
+probably the better weight, since it follows the operators' passenger counts.
+The reports name no source for the bicycle factor. When a result about modes
+matters, compute it with both weights and report whether they agree, as in the
+chunk below.
+
+```{r modes, eval = FALSE}
+mode_shares <- function(year) {
+  modes <- c("collective", "individual", "walking", "bicycle")
+
+  read_od_microdata(year = year, labelled = FALSE) |>
+    filter(fe_via > 0) |>
+    mutate(mode = modes[tipvg]) |>
+    summarise(across(c(fe_via, fe_pess), sum), .by = mode) |>
+    mutate(across(c(fe_via, fe_pess), \(x) 100 * x / sum(x)))
+}
+
+bind_rows(
+  `2017` = mode_shares(2017),
+  `2023` = mode_shares(2023),
+  .id = "wave"
+)
+```
+
 ### Family income grows fastest at the top
 
 `renda_fa` is the monthly income of the family. Metrô reports it in reais of
@@ -117,6 +179,9 @@ income.
 | C1 | 27.4% | 27.3% | 3,684 | 4,653 |
 | C2 | 22.0% | 29.0% | 2,675 | 3,033 |
 | D-E | 8.8% | 9.1% | 1,929 | 2,125 |
+
+The 2017 shares do not add up to 100% because 2.3% of the families in that wave
+have no class.
 
 By assets and schooling, the population moved slightly down between the
 waves. Mean income still rose in every class and almost doubled in class A.
@@ -187,7 +252,19 @@ categories. A change between waves in one category of one zone is therefore
 often within the sampling error. Trips are also clustered within people and
 families, which makes the effective sample smaller than the number of trips.
 
-For a comparison between waves, aggregate zones into districts or
-municipalities, or use broader categories. `od_survey_design()` builds a
-`survey` design with the expansion weights and strata, and the `survey`
-package then gives standard errors for each estimate.
+Mode shares show how little a single zone can say. Among the 492 zones with
+residents in both waves, on 2017 boundaries, the share of individual transport
+in residents' trips changes significantly at the 5% level in 16%. Chance alone
+would give about 5%. After a Benjamini-Hochberg correction for testing many
+zones, 3% remain. In a typical zone, the share must change by about 26
+percentage points to be detected with 80% power. Rankings of zones by change in
+mode share are therefore mostly noise.
+
+For a comparison between waves, aggregate zones into districts, municipalities
+or the whole region, or use broader categories. Aggregation helps only in
+part: after the same correction, the individual share changes significantly in
+7% of the 134 districts and 21% of the 39 municipalities. `od_survey_design()`
+builds a `survey` design with the expansion weights, the strata and the
+household clusters, and the `survey` package then gives standard errors for
+each estimate. Use odsp 0.1.1 or later, because earlier versions ignored the
+clusters and gave standard errors that were too small.
