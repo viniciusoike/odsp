@@ -1,6 +1,6 @@
 # odsp — Project Brief
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-18_
 
 Durable context for the odsp project: what it is for, how its repositories fit
 together, and what comes next. Working conventions for the package live in
@@ -79,19 +79,30 @@ Release, add the year's entries to `od_data_manifest()`, and extend
 
 ## Status
 
+- odsp 0.1.0 was released on 2026-12-10. The development version fixes the
+  2017 boundary readers when odsp is not attached.
 - **2017** is complete: tables, travel tables, boundaries, microdata and survey
   design. `R CMD check` is clean.
 - **2023** zone tables, travel tables and boundaries are served from the
   `data-2023` Release (`read_od_table(year = 2023)` returns 527 zones × 77
   columns), and `read_od_microdata(year = 2023)` reads Metrô's microdata.
+- **Crosswalk 2017 ↔ 2023**: `read_od_crosswalk()` serves Metrô's official
+  zone pairs. The 8 zones that split in 2023 get census 2022 population
+  weights and 2023 jobs weights. The method comparison behind these weights
+  lives in odsp-data `analysis/crosswalk-2017-2023/`, and a Portuguese article
+  for the EKIO site is in draft.
+- `shiny-pod-dashboard` reads odsp on its `odsp-data-layer` branch, which
+  waits for the boundary fix to be released.
 
 ## Next steps
 
-1. Re-point `shiny-pod-dashboard` at odsp as its data layer.
-2. Build a 2017–2023 zone crosswalk, the first step toward harmonizing all waves.
-3. Prepare for CRAN or rOpenSci: a second vignette on the microdata,
+1. Harmonize earlier waves with the same method. Metrô ships official
+   correspondences for 1997 ↔ 2007 and 2007 ↔ 2017 (zones only split, never
+   merge). The 1997 ↔ 2007 overlay shows boundary moves that the table does not
+   list. 1977 and 1987 have zone maps but no correspondence.
+2. Prepare for CRAN or rOpenSci: a second vignette on the microdata,
    `cran-comments.md`, and a submission pass.
-4. Consider exposing Metrô's original, unaggregated tables as a faithful layer
+3. Consider exposing Metrô's original, unaggregated tables as a faithful layer
    next to the derived ones.
 
 ## Key facts

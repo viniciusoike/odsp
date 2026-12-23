@@ -272,10 +272,23 @@ recode_sim_nao <- function(x) {
 #'
 #' Wraps [survey::svydesign()] with the expansion weights and strata of
 #' the requested analysis level. The POD design is stratified by survey zone
-#' (`zona`). The person, household, and family levels keep one record per unit
-#' (`id_pess`, `id_dom`, `id_fam`), so a filtered subset still counts every unit
-#' it contains. The trip level keeps every record with a positive trip weight,
-#' which drops people who made no trips.
+#' (`zona`) and clustered by household (`id_dom`), because the survey samples
+#' households and interviews everyone in them. The person, household, and family
+#' levels keep one record per unit (`id_pess`, `id_dom`, `id_fam`), so a filtered
+#' subset still counts every unit it contains. The trip level keeps every record
+#' with a positive trip weight, which drops people who made no trips. Their
+#' households still count in the standard errors.
+#'
+#' To estimate for a subpopulation, build the design from the full microdata and
+#' then call [subset()] on it. Filtering the data first can leave a zone with a
+#' single household, and `survey` then stops by default. The household and family
+#' levels keep the first record of each unit, so personal traits such as `idade`
+#' describe one member only. To select units by a trait of any member, compute an
+#' indicator on the full microdata first, as in the example.
+#'
+#' The standard errors take the expansion weights as fixed. Metrô also
+#' stratified both samples by household income, but the microdata does not
+#' identify those strata, so the design cannot use them.
 #'
 #' @param data POD microdata, as returned by [read_od_microdata()].
 #' @param level Analysis level. One of `"person"`, `"household"`, `"family"`, or
@@ -287,8 +300,14 @@ recode_sim_nao <- function(x) {
 #' @examples
 #' \dontrun{
 #' md <- read_od_microdata(year = 2023)
-#' design <- od_survey_design(md, level = "household")
+#' design <- od_survey_design(md, level = "person")
 #' survey::svymean(~idade, design, na.rm = TRUE)
+#'
+#' # Households with any member aged 60 or older
+#' md$one <- 1
+#' md$has_elder <- ave(md$idade >= 60, md$id_dom, FUN = any)
+#' households <- od_survey_design(md, level = "household")
+#' survey::svytotal(~one, subset(households, has_elder))
 #' }
 od_survey_design <- function(
   data,
@@ -306,7 +325,10 @@ od_survey_design <- function(
     trip = list(weight = "fe_via", id = NULL)
   )
 
-  missing_cols <- setdiff(c(spec$weight, spec$id, "zona"), names(data))
+  missing_cols <- setdiff(
+    unique(c(spec$weight, spec$id, "zona", "id_dom")),
+    names(data)
+  )
   if (length(missing_cols) > 0) {
     stop(
       "`data` is missing expected column(s): ",
@@ -316,18 +338,36 @@ od_survey_design <- function(
     )
   }
 
+  n_blank <- sum(is.na(data$id_dom) | !nzchar(trimws(data$id_dom)))
+  if (n_blank > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg data} has {n_blank} record{?s} with no household id ({.field id_dom}).",
+        "i" = "{.fn read_od_microdata} fills the blank ids in Metr\u00f4's files."
+      ),
+      class = "odsp_design_error"
+    )
+  }
+
   if (is.null(spec$id)) {
     # People without trips have no trip weight: NA in 2017, 0 in 2023.
-    keep <- data[[spec$weight]] > 0
-    data <- data[!is.na(keep) & keep, ]
+    data[[spec$weight]][is.na(data[[spec$weight]])] <- 0
   } else {
     data <- data[!duplicated(data[[spec$id]]), ]
   }
 
-  survey::svydesign(
-    ids = ~1,
+  design <- survey::svydesign(
+    ids = ~id_dom,
     weights = stats::reformulate(spec$weight),
     strata = ~zona,
     data = data
   )
+
+  if (is.null(spec$id)) {
+    # Drop the people without trips only now: the design must first count their
+    # households, which are part of the sample.
+    design <- design[data[[spec$weight]] > 0, ]
+  }
+
+  return(design)
 }

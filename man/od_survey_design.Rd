@@ -18,15 +18,35 @@ A \code{\link[survey:svydesign]{survey::svydesign()}} object.
 \description{
 Wraps \code{\link[survey:svydesign]{survey::svydesign()}} with the expansion weights and strata of
 the requested analysis level. The POD design is stratified by survey zone
-(\code{zona}). The person, household, and family levels keep one record per unit
-(\code{id_pess}, \code{id_dom}, \code{id_fam}), so a filtered subset still counts every unit
-it contains. The trip level keeps every record with a positive trip weight,
-which drops people who made no trips.
+(\code{zona}) and clustered by household (\code{id_dom}), because the survey samples
+households and interviews everyone in them. The person, household, and family
+levels keep one record per unit (\code{id_pess}, \code{id_dom}, \code{id_fam}), so a filtered
+subset still counts every unit it contains. The trip level keeps every record
+with a positive trip weight, which drops people who made no trips. Their
+households still count in the standard errors.
+}
+\details{
+To estimate for a subpopulation, build the design from the full microdata and
+then call \code{\link[=subset]{subset()}} on it. Filtering the data first can leave a zone with a
+single household, and \code{survey} then stops by default. The household and family
+levels keep the first record of each unit, so personal traits such as \code{idade}
+describe one member only. To select units by a trait of any member, compute an
+indicator on the full microdata first, as in the example.
+
+The standard errors take the expansion weights as fixed. Metrô also
+stratified both samples by household income, but the microdata does not
+identify those strata, so the design cannot use them.
 }
 \examples{
 \dontrun{
 md <- read_od_microdata(year = 2023)
-design <- od_survey_design(md, level = "household")
+design <- od_survey_design(md, level = "person")
 survey::svymean(~idade, design, na.rm = TRUE)
+
+# Households with any member aged 60 or older
+md$one <- 1
+md$has_elder <- ave(md$idade >= 60, md$id_dom, FUN = any)
+households <- od_survey_design(md, level = "household")
+survey::svytotal(~one, subset(households, has_elder))
 }
 }
