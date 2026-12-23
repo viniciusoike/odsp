@@ -193,7 +193,10 @@ design <- od_survey_design(md, level = "person")
 
 # Estimate population quantities with the survey package
 survey::svymean(~idade, design, na.rm = TRUE)
-survey::svytotal(~fe_pess, design)
+
+# Total population: sum a column of ones, since the design already has weights
+design <- update(design, one = 1)
+survey::svytotal(~one, design)
 ```
 
 The microdata is unaggregated, so you can build your own groupings

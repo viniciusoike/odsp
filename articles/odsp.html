@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">odsp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -220,7 +220,10 @@ of the level you want to analyse.</p>
 <span></span>
 <span><span class="co"># Estimate population quantities with the survey package</span></span>
 <span><span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">svymean</a></span><span class="op">(</span><span class="op">~</span><span class="va">idade</span>, <span class="va">design</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">svytotal</a></span><span class="op">(</span><span class="op">~</span><span class="va">fe_pess</span>, <span class="va">design</span><span class="op">)</span></span></code></pre></div>
+<span></span>
+<span><span class="co"># Total population: sum a column of ones, since the design already has weights</span></span>
+<span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">design</span>, one <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">svytotal</a></span><span class="op">(</span><span class="op">~</span><span class="va">one</span>, <span class="va">design</span><span class="op">)</span></span></code></pre></div>
 <p>The microdata is unaggregated, so you can build your own groupings
 instead of the derived ones in <code><a href="../reference/read_od_table.html">read_od_table()</a></code>.</p>
 </div>
