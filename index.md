@@ -109,3 +109,26 @@ from another location, such as a local odsp-data checkout, set
 `options(odsp.data_url = "path/or/url")`;
 [`?od_cache_dir`](https://viniciusoike.github.io/odsp/reference/od_cache_dir.md)
 describes the option.
+
+## Citation and terms of use
+
+The survey data comes from the [Portal da Transparência do
+Metrô](https://transparencia.metrosp.com.br/dataset/pesquisa-origem-e-destino).
+Metrô’s [rules of
+use](https://transparencia.metrosp.com.br/regras-de-utiliza%C3%A7%C3%A3o.html)
+let anyone reuse it, on two conditions. Cite the portal as the original
+source, and add Metrô’s statement to edited content. The tables and
+boundaries in `odsp` are edited content, so include both when you
+publish or share them.
+
+> Fonte: Companhia do Metropolitano de São Paulo – Metrô, Pesquisa
+> Origem e Destino. Dados acessados por meio do Portal da Transparência
+> do Metrô.
+>
+> O Metrô-SP não garante a autenticidade, qualidade, integridade e
+> atualidade dos dados após terem sido disponibilizados para uso
+> secundário.
+
+The package code is under the MIT licence. The tables and the 2023
+boundaries are under the [data licence of
+odsp-data](https://github.com/viniciusoike/odsp-data/blob/main/LICENSE-DATA.md).
