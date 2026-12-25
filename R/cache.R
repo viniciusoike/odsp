@@ -122,6 +122,10 @@ od_data_manifest <- function() {
       "tbl_pod_travel.rds" = list(
         md5 = "ac74a35a988ac937b334072fa3cd4789",
         bytes = 647802L
+      ),
+      "crosswalk_2007_2017.csv.gz" = list(
+        md5 = "e7ddfdcf12f3e79599b87a91876a468f",
+        bytes = 16483L
       )
     ),
     `2023` = list(

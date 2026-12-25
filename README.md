@@ -18,7 +18,7 @@ of data.
    and travel.
 2. `read_od_zones()`, `read_od_districts()`, and `read_od_municipalities()`
    return the survey boundaries as `sf` objects, and `read_od_crosswalk()`
-   maps the 2017 zones to the 2023 zones.
+   links the zones of 2007 to 2017 and of 2017 to 2023.
 3. `read_od_microdata()` reads the household-travel microdata, and
    `od_survey_design()` builds a `survey` design with the expansion weights and
    strata of each level.

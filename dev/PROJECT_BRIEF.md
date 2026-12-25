@@ -91,15 +91,18 @@ Release, add the year's entries to `od_data_manifest()`, and extend
   weights and 2023 jobs weights. The method comparison behind these weights
   lives in odsp-data `analysis/crosswalk-2017-2023/`, and a Portuguese article
   for the EKIO site is in draft.
+- **Crosswalk 2007 ↔ 2017**: same method and reader, with census 2010 and 2017
+  jobs weights. The file is hosted in the `data-2017` Release. 2007 is not in
+  `od_available_years()`, because odsp serves no other 2007 data.
 - `shiny-pod-dashboard` reads odsp on its `odsp-data-layer` branch, which
   waits for the boundary fix to be released.
 
 ## Next steps
 
-1. Harmonize earlier waves with the same method. Metrô ships official
-   correspondences for 1997 ↔ 2007 and 2007 ↔ 2017 (zones only split, never
-   merge). The 1997 ↔ 2007 overlay shows boundary moves that the table does not
-   list. 1977 and 1987 have zone maps but no correspondence.
+1. Decide how to harmonize 1997 ↔ 2007. Boundary moves missing from Metrô's
+   table put 61 of the 389 zones of 1997 off by more than 5% in residents. The
+   options and their numbers are in odsp-data `analysis/crosswalk-1997-2017/`.
+   1977 and 1987 have zone maps but no correspondence.
 2. Prepare for CRAN or rOpenSci: a second vignette on the microdata,
    `cran-comments.md`, and a submission pass.
 3. Consider exposing Metrô's original, unaggregated tables as a faithful layer
