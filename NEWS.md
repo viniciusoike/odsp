@@ -1,3 +1,8 @@
+# odsp (development version)
+
+* Added `vignette("microdata")`, which estimates commute time by family income
+  from the 2023 microdata and compares the design with Metrô's tables.
+
 # odsp 0.1.1
 
 * Fixed `od_survey_design()` to cluster by household (`id_dom`). Standard errors
