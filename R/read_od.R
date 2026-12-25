@@ -34,7 +34,8 @@ check_od_year <- function(
       call = call
     )
   }
-  invisible(as.integer(year))
+  # Not as.integer(year), which turns a factor into its level number.
+  invisible(years[match(year, years)])
 }
 
 #' Read the São Paulo Origin-Destination survey tables
@@ -284,12 +285,15 @@ read_od_municipalities <- function(year = 2017) {
 #' correspondence tables. The crosswalk is downloaded on first use from the
 #' release of the newer year and cached on disk (see [od_cache_dir()]).
 #'
-#' Each newer zone has exactly one older zone.
+#' Each newer zone has exactly one older zone in Metrô's tables.
 #'
-#' * From 2007 to 2017, Metrô kept 63 zones unchanged, renumbered 349, and
-#'   split 48 into 105 zones.
-#' * From 2017 to 2023, Metrô kept 298 zones unchanged, renumbered 211, and
-#'   split 8 (299, 390, 413, 414, 415, 416, 453, and 475) into 18 zones.
+#' * From 2007 to 2017, 63 zones kept their code, 349 were renumbered, and 48
+#'   split into 105 zones.
+#' * From 2017 to 2023, 298 zones kept their code, 211 were renumbered, and 8
+#'   (299, 390, 413, 414, 415, 416, 453, and 475) split into 18 zones.
+#'
+#' `relation` calls a zone that kept its code `"unchanged"`. Its boundary can
+#' still have moved between 2007 and 2017, as described below.
 #'
 #' odsp has no tables or microdata for 2007. Use the 2007 crosswalk with your
 #' own copy of Metrô's 2007 data, which [read_od_microdata()] reads through
@@ -301,14 +305,16 @@ read_od_municipalities <- function(year = 2017) {
 #' the rows of the split zones (`relation == "split"`), where they share the
 #' older zone among its newer zones.
 #'
-#' * `weight_pop` is the newer zone's share of the older zone's population in
-#'   the IBGE census: 2010 for 2007 to 2017, and 2022 for 2017 to 2023. Census
-#'   tracts are assigned to zones by a point on each tract. Use it for
-#'   variables tied to where people live: households, population, families,
-#'   cars, and income totals.
-#' * `weight_jobs` is the newer zone's share of the older zone's jobs in
-#'   [read_od_table()] for the newer year. Use it for variables tied to where
-#'   people work: jobs and jobs by sector.
+#' Each share divides the newer zone's value by the sum over all the newer zones
+#' that Metrô assigns to the same older zone.
+#'
+#' * `weight_pop` is the share of the population in the IBGE census: 2010 for
+#'   2007 to 2017, and 2022 for 2017 to 2023. Census tracts are assigned to
+#'   zones by a point on each tract. Use it for variables tied to where people
+#'   live: households, population, families, cars, and income totals.
+#' * `weight_jobs` is the share of the jobs in [read_od_table()] for the newer
+#'   year. Use it for variables tied to where people work: jobs and jobs by
+#'   sector.
 #'
 #' The shares of split zones are approximate. In the 48 zones split in 2017,
 #' `weight_pop` puts about 10% of the residents in a different zone than the

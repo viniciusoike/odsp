@@ -107,10 +107,14 @@ local_od_data_source <- function(env = parent.frame()) {
   dir.create(source_dir)
   cache_dir <- withr::local_tempdir(.local_envir = env)
 
+  # One folder per year, like the releases, so a wrong year finds no file.
   assets <- fixture_assets()
-  manifest <- lapply(assets, function(files) {
+  manifest <- lapply(stats::setNames(nm = names(assets)), function(year) {
+    files <- assets[[year]]
+    year_dir <- file.path(source_dir, paste0("data-", year))
+    dir.create(year_dir)
     specs <- lapply(names(files), function(file) {
-      path <- file.path(source_dir, file)
+      path <- file.path(year_dir, file)
       write_fixture(files[[file]], path)
       list(
         md5 = unname(tools::md5sum(path)),
@@ -121,7 +125,7 @@ local_od_data_source <- function(env = parent.frame()) {
   })
 
   withr::local_options(
-    odsp.data_url = source_dir,
+    odsp.data_url = file.path(source_dir, "data-{year}"),
     odsp.cache_dir = cache_dir,
     .local_envir = env
   )

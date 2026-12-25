@@ -143,7 +143,11 @@ test_that("a cached file that fails the manifest is downloaded again", {
   expect_equal(pod$pop, c(1, 2, 3) * 2023)
   expect_identical(
     unname(tools::md5sum(cached)),
-    unname(tools::md5sum(file.path(source_dir, "tbl_pod_2023.csv.gz")))
+    unname(tools::md5sum(file.path(
+      source_dir,
+      "data-2023",
+      "tbl_pod_2023.csv.gz"
+    )))
   )
 })
 
@@ -157,7 +161,10 @@ test_that("a cached file that passes the manifest is not downloaded again", {
 test_that("a local data source with a space and # in its path works", {
   source_dir <- local_od_data_source()
   expect_match(basename(source_dir), "od data #1", fixed = TRUE)
-  expect_match(od_cache_url("x.rds", 2023), "/od%20data%20%231/x.rds$")
+  expect_match(
+    od_cache_url("x.rds", 2023),
+    "/od%20data%20%231/data-2023/x.rds$"
+  )
   expect_equal(read_od_table(year = 2017)$pop, c(1, 2, 3) * 2017)
   expect_equal(read_od_table(year = 2023)$pop, c(1, 2, 3) * 2023)
 })

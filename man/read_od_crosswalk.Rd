@@ -27,13 +27,16 @@ correspondence tables. The crosswalk is downloaded on first use from the
 release of the newer year and cached on disk (see \code{\link[=od_cache_dir]{od_cache_dir()}}).
 }
 \details{
-Each newer zone has exactly one older zone.
+Each newer zone has exactly one older zone in Metrô's tables.
 \itemize{
-\item From 2007 to 2017, Metrô kept 63 zones unchanged, renumbered 349, and
-split 48 into 105 zones.
-\item From 2017 to 2023, Metrô kept 298 zones unchanged, renumbered 211, and
-split 8 (299, 390, 413, 414, 415, 416, 453, and 475) into 18 zones.
+\item From 2007 to 2017, 63 zones kept their code, 349 were renumbered, and 48
+split into 105 zones.
+\item From 2017 to 2023, 298 zones kept their code, 211 were renumbered, and 8
+(299, 390, 413, 414, 415, 416, 453, and 475) split into 18 zones.
 }
+
+\code{relation} calls a zone that kept its code \code{"unchanged"}. Its boundary can
+still have moved between 2007 and 2017, as described below.
 
 odsp has no tables or microdata for 2007. Use the 2007 crosswalk with your
 own copy of Metrô's 2007 data, which \code{\link[=read_od_microdata]{read_od_microdata()}} reads through
@@ -45,15 +48,17 @@ From a newer to an older year, every weight is 1: sum the newer zones into
 their older zone. From an older to a newer year, the weights are 1 except in
 the rows of the split zones (\code{relation == "split"}), where they share the
 older zone among its newer zones.
+
+Each share divides the newer zone's value by the sum over all the newer zones
+that Metrô assigns to the same older zone.
 \itemize{
-\item \code{weight_pop} is the newer zone's share of the older zone's population in
-the IBGE census: 2010 for 2007 to 2017, and 2022 for 2017 to 2023. Census
-tracts are assigned to zones by a point on each tract. Use it for
-variables tied to where people live: households, population, families,
-cars, and income totals.
-\item \code{weight_jobs} is the newer zone's share of the older zone's jobs in
-\code{\link[=read_od_table]{read_od_table()}} for the newer year. Use it for variables tied to where
-people work: jobs and jobs by sector.
+\item \code{weight_pop} is the share of the population in the IBGE census: 2010 for
+2007 to 2017, and 2022 for 2017 to 2023. Census tracts are assigned to
+zones by a point on each tract. Use it for variables tied to where people
+live: households, population, families, cars, and income totals.
+\item \code{weight_jobs} is the share of the jobs in \code{\link[=read_od_table]{read_od_table()}} for the newer
+year. Use it for variables tied to where people work: jobs and jobs by
+sector.
 }
 
 The shares of split zones are approximate. In the 48 zones split in 2017,

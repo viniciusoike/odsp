@@ -65,6 +65,19 @@ test_that("read_od_crosswalk validates from and to", {
   )
 })
 
+test_that("a year given as a factor counts by its label", {
+  local_od_data_source()
+  expect_equal(
+    read_od_crosswalk(factor("2007"), factor("2017")),
+    read_od_crosswalk(2007, 2017)
+  )
+  expect_error(
+    read_od_crosswalk(factor("2007"), 2023),
+    "between 2007 and 2023",
+    class = "odsp_crosswalk_error"
+  )
+})
+
 test_that("2007 is a crosswalk year only", {
   local_no_download()
   expect_error(read_od_table(year = 2007), class = "odsp_year_error")
@@ -73,7 +86,10 @@ test_that("2007 is a crosswalk year only", {
 
 test_that("a corrupted crosswalk download fails its integrity check", {
   source_dir <- local_od_data_source()
-  writeLines("corrupted", file.path(source_dir, "crosswalk_2017_2023.csv.gz"))
+  writeLines(
+    "corrupted",
+    file.path(source_dir, "data-2023", "crosswalk_2017_2023.csv.gz")
+  )
   expect_error(read_od_crosswalk(), class = "odsp_checksum_error")
 })
 
