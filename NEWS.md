@@ -1,3 +1,10 @@
+# odsp (development version)
+
+* Added the 2007-2017 pair to `read_od_crosswalk()`, from Metrô's official
+  correspondence. It has weights from the 2010 census and the 2017 jobs to carry
+  2007 totals to the 2017 zones. The help page lists the 2007 zones whose
+  boundaries moved the most.
+
 # odsp 0.1.1
 
 * Fixed `od_survey_design()` to cluster by household (`id_dom`). Standard errors

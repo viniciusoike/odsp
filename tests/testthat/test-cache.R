@@ -57,7 +57,8 @@ test_that("the data manifest lists every hosted table asset by year", {
       "geo_pod.rds",
       "tbl_pod.csv.gz",
       "geo_pod_travel.rds",
-      "tbl_pod_travel.rds"
+      "tbl_pod_travel.rds",
+      "crosswalk_2007_2017.csv.gz"
     )
   )
   expect_setequal(

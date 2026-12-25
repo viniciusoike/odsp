@@ -45,10 +45,10 @@ fixture_travel <- function(year, geo = FALSE) {
 }
 
 # A two-direction crosswalk: one unchanged, one renumbered, and one split zone.
-fixture_crosswalk <- function() {
+fixture_crosswalk <- function(older, newer) {
   forward <- tibble::tibble(
-    year_from = 2017L,
-    year_to = 2023L,
+    year_from = older,
+    year_to = newer,
     code_zone_from = c(1, 2, 3, 3),
     code_zone_to = c(1, 3, 4, 5),
     name_zone_from = c("A", "B", "C", "C"),
@@ -58,8 +58,8 @@ fixture_crosswalk <- function() {
     weight_jobs = c(1, 1, 0.9, 0.1)
   )
   backward <- tibble::tibble(
-    year_from = 2023L,
-    year_to = 2017L,
+    year_from = newer,
+    year_to = older,
     code_zone_from = forward$code_zone_to,
     code_zone_to = forward$code_zone_from,
     name_zone_from = forward$name_zone_to,
@@ -75,7 +75,8 @@ fixture_assets <- function() {
   list(
     `2017` = list(
       tbl_pod.csv.gz = fixture_zone_table(2017),
-      geo_pod.rds = fixture_sf(fixture_zone_table(2017))
+      geo_pod.rds = fixture_sf(fixture_zone_table(2017)),
+      crosswalk_2007_2017.csv.gz = fixture_crosswalk(2007L, 2017L)
     ),
     `2023` = list(
       tbl_pod_2023.csv.gz = fixture_zone_table(2023),
@@ -85,7 +86,7 @@ fixture_assets <- function() {
       cities_2023.rds = fixture_sf(tibble::tibble(code_muni = c(1, 2))),
       tbl_pod_travel_2023.rds = fixture_travel(2023),
       geo_pod_travel_2023.rds = fixture_travel(2023, geo = TRUE),
-      crosswalk_2017_2023.csv.gz = fixture_crosswalk()
+      crosswalk_2017_2023.csv.gz = fixture_crosswalk(2017L, 2023L)
     )
   )
 }
