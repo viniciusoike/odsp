@@ -1,0 +1,452 @@
+---
+title: "Estimating from the microdata"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Estimating from the microdata}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  fig.path = "microdata-",
+  fig.cap = "",
+  fig.width = 7,
+  fig.height = 4,
+  dpi = 150
+)
+options(digits = 4, width = 80)
+
+num <- function(x, digits = 0) {
+  formatC(x, format = "f", digits = digits, big.mark = ",")
+}
+```
+
+Do workers from poorer families take longer to get to work? The zone tables
+cannot answer this, because they never cross commute time with family income.
+The microdata can. This vignette builds a survey design from the 2023
+microdata with `od_survey_design()`, estimates the answer with standard errors,
+and compares the design with the tables Metrô published.
+
+The results below were computed in advance, because the microdata is a download
+of about 200 MB that odsp does not re-host. The code runs as shown, and the
+first call to `read_od_microdata()` fetches the file from Metrô.
+
+## Read the microdata
+
+```{r read}
+library(odsp)
+library(dplyr)
+library(survey)
+
+md <- read_od_microdata(year = 2023)
+dim(md)
+```
+
+Each row is a trip, and people who made no trips have one row. A person,
+family or household therefore repeats across rows, and each has its own weight.
+`od_survey_design()` picks the weight and removes the repetition for the level
+you ask for.
+
+| Level | Weight | Use it to estimate |
+|---|---|---|
+| `"household"` | `fe_dom` | Dwellings |
+| `"family"` | `fe_fam` | Family income, car ownership |
+| `"person"` | `fe_pess` | Residents, workers, students |
+| `"trip"` | `fe_via` | Trips, travel time, mode shares |
+
+Create the variables you need before building the design. The income bands are
+those of Metrô's Table 5, in reais of October 2023. A commute here is a trip
+that starts at home and ends at work, so it leaves out workers who stop on the
+way, for example to drop a child at school.
+
+```{r variables}
+bands <- c(0, 2640, 5280, 10560, 15840, Inf)
+band_names <- c(
+  "Up to 2,640",
+  "2,640 to 5,280",
+  "5,280 to 10,560",
+  "10,560 to 15,840",
+  "Over 15,840"
+)
+mode_names <- c(
+  "Coletivo" = "Transit",
+  "Individual" = "Car, taxi, motorcycle",
+  "A pe" = "Walking",
+  "Bicicleta" = "Bicycle"
+)
+
+md <- md |>
+  mutate(
+    one = 1,
+    income = cut(renda_fa, bands, band_names, include.lowest = TRUE),
+    mode = factor(mode_names[as.character(tipvg)], levels = mode_names),
+    commute = motivo_o %in% "Residencia" & grepl("^Trabalho", motivo_d)
+  )
+```
+
+## Build the design
+
+```{r design}
+trips <- od_survey_design(md, level = "trip")
+commutes <- subset(trips, commute)
+```
+
+The survey drew households separately in each zone and interviewed everyone in
+them. The design follows that plan, with zones as strata and households as
+clusters. Call `subset()` on the design and leave the data unfiltered. The
+standard errors then still count the sampled households without a commute.
+
+The standard errors rest on two simplifications. Metrô also stratified the
+sample by household income, but the microdata does not identify those strata.
+The design also treats the weights as fixed, although Metrô seems to have
+adjusted them to known populations. The intervals below are therefore
+approximate.
+
+## Commute time by family income
+
+```{r by-income}
+time <- svyby(~duracao, ~income, commutes, svymean, covmat = TRUE)
+time
+confint(time)
+```
+
+```{r by-income-check, include = FALSE}
+gap <- svycontrast(time, c(1, 0, 0, 0, -1))
+gap_ci <- confint(gap)
+first_two <- svycontrast(time, c(1, -1, 0, 0, 0))
+first_two_ci <- confint(first_two)
+n_commutes <- sum(md$commute)
+n_people <- n_distinct(md$id_pess[md$commute])
+```
+
+Commutes take `r num(coef(time)[1])` minutes on average in the lowest income
+band and `r num(coef(time)[5])` in the highest. The averages are one way, door
+to door, and rest on `r num(n_commutes)` sampled commutes by
+`r num(n_people)` people. The estimates are almost equal in the first two bands
+and fall from the third one on. The sample cannot tell which of the first two
+is higher: their difference is `r num(coef(first_two), 1)` minutes, with a 95%
+confidence interval from `r num(first_two_ci[1], 1)` to
+`r num(first_two_ci[2], 1)`.
+
+Overlapping intervals are a poor test of a difference. `svycontrast()` gives
+the difference between the first and last bands with its own standard error.
+
+```{r contrast}
+gap <- svycontrast(time, c(1, 0, 0, 0, -1))
+gap
+confint(gap)
+```
+
+The gap is `r num(coef(gap), 1)` minutes, with a 95% confidence interval from
+`r num(gap_ci[1], 1)` to `r num(gap_ci[2], 1)`.
+
+## The gap depends on the mode
+
+```{r shares}
+shares <- svyby(~mode, ~income, commutes, svymean, na.rm = TRUE)
+matrix(
+  round(100 * coef(shares), 1),
+  nrow = 5,
+  dimnames = list(band_names, mode_names)
+)
+```
+
+```{r shares-numbers, include = FALSE}
+share <- function(band, mode) {
+  num(100 * coef(shares)[paste0(band_names[band], ":mode", mode_names[mode])])
+}
+```
+
+Transit carries `r share(1, 1)`% of the commutes in the lowest band and
+`r share(5, 1)`% in the highest, where most go by car, taxi or
+motorcycle. Transit is also the slowest way to commute in every band, so the
+mix of modes alone makes the average higher in the lower bands. The chart
+shows the averages within each mode.
+
+```{r chart, echo = FALSE, fig.alt = "Dot plot of average commute time by family income band in 2023, with 95% confidence intervals. The average for all modes falls from 47 minutes in the lowest band to 36 in the highest. Transit commutes fall from 74 to 62 minutes, trips by car, taxi or motorcycle rise from 29 to 33 minutes, and walking stays between 10 and 15 minutes."}
+library(ggplot2)
+
+main_modes <- mode_names[1:3]
+by_mode <- svyby(
+  ~duracao,
+  ~ mode + income,
+  subset(commutes, mode %in% main_modes),
+  svymean
+)
+interval <- function(x) {
+  ci <- confint(x)
+  tibble(
+    income = x$income,
+    minutes = x$duracao,
+    low = ci[, 1],
+    high = ci[, 2]
+  )
+}
+lines <- bind_rows(
+  mutate(interval(by_mode), mode = as.character(by_mode$mode)),
+  mutate(interval(time), mode = "All modes")
+)
+colors <- setNames(
+  c(ekioplot::ekio_pal("cool3")[1], rep("#6B7280", 3)),
+  c("All modes", main_modes)
+)
+
+# Two labels would overlap at the right edge.
+label_shift <- setNames(c(2.5, 0, -2.5, 0), c("All modes", main_modes))
+
+ggplot(lines, aes(income, minutes, color = mode, group = mode)) +
+  geom_line(aes(linewidth = mode == "All modes")) +
+  geom_pointrange(aes(ymin = low, ymax = high), size = 0.3) +
+  geom_text(
+    data = filter(lines, income == band_names[5]),
+    aes(y = minutes + label_shift[mode], label = mode),
+    hjust = 0,
+    nudge_x = 0.12,
+    size = 3.4
+  ) +
+  scale_color_manual(values = colors, guide = "none") +
+  scale_linewidth_manual(values = c(0.4, 0.9), guide = "none") +
+  scale_x_discrete(expand = expansion(add = c(0.3, 1.5))) +
+  scale_y_continuous(limits = c(0, 80), breaks = seq(0, 80, 20)) +
+  labs(
+    title = "Commutes are shorter in families with higher income",
+    x = "Monthly family income (R$ of October 2023)",
+    y = "Average minutes, one way",
+    caption = "Bars show 95% confidence intervals. Source: Metrô, Pesquisa Origem e Destino 2023."
+  ) +
+  ekioplot::theme_ekio()
+```
+
+The gap between the lowest and the highest band changes with the mode, even in
+sign.
+
+```{r gap-by-mode}
+gap_in_mode <- function(m) {
+  time <- svyby(~duracao, ~income, subset(commutes, mode == m), svymean, covmat = TRUE)
+  gap <- svycontrast(time, c(1, 0, 0, 0, -1))
+  c(gap = coef(gap)[[1]], low = confint(gap)[1], high = confint(gap)[2])
+}
+gaps <- sapply(c("Transit", "Car, taxi, motorcycle", "Walking"), gap_in_mode)
+t(gaps)
+```
+
+By transit, commutes from the lowest band take `r num(gaps["gap", 1])` minutes
+longer than those from the highest. By car, taxi or motorcycle they take
+`r num(-gaps["gap", 2], 1)` minutes less.
+
+A regression with income and mode sums this up in one number. It assumes that
+the gap is the same in every mode, so read it as an average over modes that
+differ.
+
+```{r regression}
+same_mode <- svyglm(duracao ~ income + mode, design = commutes)
+highest <- "incomeOver 15,840"
+c(minutes = coef(same_mode)[[highest]], SE = SE(same_mode)[[highest]])
+```
+
+```{r regression-numbers, include = FALSE}
+adjusted <- -coef(same_mode)[[highest]]
+by_person <- md |>
+  filter(commute) |>
+  summarise(minutes = weighted.mean(duracao, fe_pess), .by = income)
+gap_person <- with(
+  by_person,
+  minutes[income == band_names[1]] - minutes[income == band_names[5]]
+)
+bikes <- md |>
+  filter(commute, mode == "Bicycle", income == band_names[5]) |>
+  nrow()
+```
+
+In this additive model the gap is `r num(adjusted, 1)` minutes, against
+`r num(coef(gap), 1)` without the modes.
+These are associations. A car would not necessarily save a poorer worker that
+time, because richer and poorer families also live and work in different places.
+
+Two checks help before you report a result like this one.
+
+- The trip weight `fe_via` adjusts each trip by a factor that depends on its
+  mode. Weighting by the person weight `fe_pess` instead gives a gap of
+  `r num(gap_person, 1)` minutes, so the conclusion does not depend on those
+  factors. The article [Comparing the 2017 and 2023
+  waves](https://viniciusoike.github.io/odsp/articles/comparing-2017-2023.html)
+  describes them.
+- Count the records behind each cell with
+  `svyby(~one, ~mode + income, commutes, unwtd.count)`. The highest band has
+  only `r bikes` bicycle commutes, which is why the chart leaves bicycles out.
+
+## Compare with Metrô's tables
+
+A design is worth trusting once it reproduces known totals. Metrô's Table 1 has
+the totals for the region, one for each level.
+
+```{r totals}
+published <- c(
+  household = 7830108,
+  family = 7873144,
+  person = 21236852,
+  trip = 35661062
+)
+
+totals <- lapply(names(published), \(level) {
+  svytotal(~one, od_survey_design(md, level))
+})
+
+tibble(
+  level = names(published),
+  published,
+  estimate = sapply(totals, coef),
+  se = sapply(totals, SE)
+) |>
+  mutate(across(-level, \(x) format(round(x), big.mark = ","))) |>
+  as.data.frame()
+```
+
+Every total matches. The population can also be checked zone by zone against
+`read_od_table()`, which is built from Metrô's tables.
+
+```{r zones}
+by_zone <- md |>
+  distinct(id_pess, .keep_all = TRUE) |>
+  summarise(estimate = sum(fe_pess), .by = zona)
+
+read_od_table(year = 2023) |>
+  sf::st_drop_geometry() |>
+  full_join(by_zone, by = c(code_zone = "zona")) |>
+  summarise(
+    zones = n(),
+    in_both = sum(!is.na(pop) & !is.na(estimate)),
+    in_neither = sum(is.na(pop) & is.na(estimate)),
+    largest_difference = max(abs(pop - estimate), na.rm = TRUE)
+  ) |>
+  as.data.frame()
+```
+
+The population matches in the 492 zones that have one. The other 35 have no
+population in Metrô's table and no people in the microdata.
+
+The standard errors of these totals need care. All sampled households in a zone
+have the same weight and the design takes the sample size of each zone as
+fixed, so the standard error of the number of households is zero by
+construction. The person weights add up to a whole number of residents in every
+zone, which suggests that Metrô adjusted them to known populations. If it did,
+the standard error of the total population is too large, because the design
+does not use that adjustment. Use the published totals as they are, and the
+design for means, shares and differences.
+
+The trips by type in Table 17 match as well, and so do the average times in
+Table 20 for the region.
+
+```{r modes}
+published_modes <- tibble(
+  mode = mode_names[1:2],
+  trips_published = c(12263797, 12868912),
+  minutes_published = c(58.25, 27.51)
+)
+
+trips_by_mode <- svyby(~one, ~mode, trips, svytotal)
+minutes_by_mode <- svyby(~duracao, ~mode, trips, svymean)
+
+published_modes |>
+  mutate(
+    trips = coef(trips_by_mode)[mode],
+    minutes = coef(minutes_by_mode)[mode],
+    minutes_se = SE(minutes_by_mode)[1:2]
+  ) |>
+  as.data.frame()
+```
+
+### Where the tables differ
+
+The microdata and the published tables disagree in two places.
+
+**Table 20 swaps two columns.** It gives 23.4 minutes under "A pé" (walking)
+and 12.9 under "Bicicleta". The microdata gives
+`r num(coef(minutes_by_mode)[["Walking"]], 1)` for walking and
+`r num(coef(minutes_by_mode)[["Bicycle"]], 1)` for bicycles, so the two headers
+are switched. The table is also titled by zone of origin, but its rows match
+the microdata only by zone of residence. `read_od_travel_table(year = 2023)`
+recomputes travel time by zone of origin for this reason.
+
+**Table 5 places 24 families in another income band.** The table below compares
+the residents in each band.
+
+```{r income-bands}
+table_5 <- c(3753636, 8137657, 6496267, 1546482, 1302809)
+
+people <- od_survey_design(md, level = "person")
+residents <- svytotal(~income, people)
+
+data.frame(
+  income = band_names,
+  published = table_5,
+  estimate = coef(residents),
+  difference = coef(residents) - table_5,
+  row.names = NULL
+) |>
+  format(big.mark = ",", digits = 1, scientific = FALSE)
+```
+
+These families did not declare their income, and Metrô gave them the average
+of their zone. The microdata has that average in `renda_fa`, but Table 5 counts
+the families in a different band. The largest difference is about 10,000
+residents, or 0.2% of that band.
+
+```{r checks, include = FALSE}
+# The prose above states these facts. Stop the build if one stops being true.
+# Two claims are not checked here, because they need the zone rows of Metrô's
+# workbook: the 24 families of Table 5 and the zone of residence of Table 20.
+person <- distinct(md, id_pess, .keep_all = TRUE)
+household <- distinct(md, id_dom, .keep_all = TRUE)
+zone_pop <- tapply(person$fe_pess, person$zona, sum)
+zone_weights <- tapply(household$fe_dom, household$zona, \(x) diff(range(x)))
+band_diff <- coef(residents) - table_5
+zones_2023 <- read_od_table(year = 2023)
+drivers <- filter(lines, mode == "Car, taxi, motorcycle")
+overall <- filter(lines, mode == "All modes")
+transit <- filter(lines, mode == "Transit")
+others <- filter(lines, !mode %in% c("Transit", "All modes"))
+
+stopifnot(
+  all(abs(sapply(totals, coef) - published) < 1),
+  all(abs(zone_pop - round(zone_pop)) < 1e-6),
+  all(zone_weights < 1e-6),
+  all(abs(coef(trips_by_mode)[1:2] - published_modes$trips_published) < 1),
+  all(abs(coef(minutes_by_mode)[1:2] - published_modes$minutes_published) < 0.01),
+  all(abs(coef(minutes_by_mode)[3:4] - c(12.9, 23.4)) < 0.05),
+  abs(max(abs(band_diff)) - 10360) < 1,
+  round(100 * max(abs(band_diff)) / table_5[which.max(abs(band_diff))], 1) == 0.2,
+  first_two_ci[1] < 0 && first_two_ci[2] > 0,
+  gaps["low", "Transit"] > 0,
+  gaps["high", "Car, taxi, motorcycle"] < 0,
+  sum(!is.na(zones_2023$pop)) == 492,
+  setequal(zones_2023$code_zone[!is.na(zones_2023$pop)], by_zone$zona),
+  nrow(zones_2023) == 527,
+  all(transit$minutes > max(others$minutes)),
+  all(round(range(overall$minutes)) == c(36, 48)),
+  all(round(transit$minutes[c(1, 5)]) == c(74, 62)),
+  all(round(drivers$minutes[c(1, 5)]) == c(29, 33))
+)
+```
+
+## Next steps
+
+- `vignette("odsp")` introduces the zone tables and boundaries.
+- [Comparing the 2017 and 2023
+  waves](https://viniciusoike.github.io/odsp/articles/comparing-2017-2023.html)
+  explains how to compare estimates across waves, and how little one zone can
+  say.
+
+The data comes from the [Portal da Transparência do
+Metrô](https://transparencia.metrosp.com.br/dataset/pesquisa-origem-e-destino).
+
+> Fonte: Companhia do Metropolitano de São Paulo – Metrô, Pesquisa Origem e
+> Destino. Dados acessados por meio do Portal da Transparência do Metrô.
+>
+> O Metrô-SP não garante a autenticidade, qualidade, integridade e atualidade
+> dos dados após terem sido disponibilizados para uso secundário.
