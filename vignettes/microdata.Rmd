@@ -88,6 +88,12 @@ them. The design follows that plan, with zones as strata and households as
 clusters. Call `subset()` on the design and leave the data unfiltered. The
 standard errors then still count the sampled households without a commute.
 
+The standard errors rest on two simplifications. Metrô also stratified the
+sample by household income, but the microdata does not identify those strata.
+The design also treats the weights as fixed, although Metrô seems to have
+adjusted them to known populations. The intervals below are therefore
+approximate.
+
 ## Commute time by family income
 
 
@@ -114,8 +120,11 @@ confint(time)
 Commutes take 47 minutes on average in the lowest income
 band and 36 in the highest. The averages are one way, door
 to door, and rest on 25,672 sampled commutes by
-24,515 people. The time only starts to fall above R$ 5,280, since
-the first two bands are within the sampling error of each other.
+24,515 people. The estimates are almost equal in the first two bands
+and fall from the third one on. The sample cannot tell which of the first two
+is higher: their difference is -0.3 minutes, with a 95%
+confidence interval from -2.9 to
+2.4.
 
 Overlapping intervals are a poor test of a difference. `svycontrast()` gives
 the difference between the first and last bands with its own standard error.
@@ -134,7 +143,7 @@ confint(gap)
 The gap is 11.5 minutes, with a 95% confidence interval from
 8.5 to 14.5.
 
-## Mode explains most of the gap
+## The gap depends on the mode
 
 
 ``` r
@@ -156,35 +165,51 @@ matrix(
 
 Transit carries 49% of the commutes in the lowest band and
 17% in the highest, where most go by car, taxi or
-motorcycle. Transit is also the slowest way to commute in every band. The
-averages by mode show a second, smaller difference. Transit commutes are shorter in the higher bands, while
-commutes by car, taxi or motorcycle take about 30 minutes in all of them.
+motorcycle. Transit is also the slowest way to commute in every band, so the
+mix of modes alone makes the average higher in the lower bands. The chart
+shows the averages within each mode.
 
-<img src="microdata-chart-1.png" alt="Dot plot of average commute time by family income band in 2023, with 95% confidence intervals. The average for all modes falls from 47 minutes in the lowest band to 36 in the highest. Transit commutes fall from 74 to 62 minutes, trips by car, taxi or motorcycle stay near 30 minutes, and walking stays between 10 and 15 minutes."  />
+<img src="microdata-chart-1.png" alt="Dot plot of average commute time by family income band in 2023, with 95% confidence intervals. The average for all modes falls from 47 minutes in the lowest band to 36 in the highest. Transit commutes fall from 74 to 62 minutes, trips by car, taxi or motorcycle rise from 29 to 33 minutes, and walking stays between 10 and 15 minutes."  />
 
-A regression puts a number on this. The coefficient of the highest band is its
-gap to the lowest one, first alone and then holding the mode constant.
+The gap between the lowest and the highest band changes with the mode, even in
+sign.
 
 
 ``` r
-raw <- svyglm(duracao ~ income, design = commutes)
-same_mode <- svyglm(duracao ~ income + mode, design = commutes)
+gap_in_mode <- function(m) {
+  time <- svyby(~duracao, ~income, subset(commutes, mode == m), svymean, covmat = TRUE)
+  gap <- svycontrast(time, c(1, 0, 0, 0, -1))
+  c(gap = coef(gap)[[1]], low = confint(gap)[1], high = confint(gap)[2])
+}
+gaps <- sapply(c("Transit", "Car, taxi, motorcycle", "Walking"), gap_in_mode)
+t(gaps)
+#>                          gap    low   high
+#> Transit               12.062  6.885 17.238
+#> Car, taxi, motorcycle -4.474 -8.191 -0.757
+#> Walking                4.908  2.442  7.373
+```
 
+By transit, commutes from the lowest band take 12 minutes
+longer than those from the highest. By car, taxi or motorcycle they take
+4.5 minutes less.
+
+A regression with income and mode sums this up in one number. It assumes that
+the gap is the same in every mode, so read it as an average over modes that
+differ.
+
+
+``` r
+same_mode <- svyglm(duracao ~ income + mode, design = commutes)
 highest <- "incomeOver 15,840"
-rbind(
-  raw = c(coef(raw)[highest], SE(raw)[highest]),
-  same_mode = c(coef(same_mode)[highest], SE(same_mode)[highest])
-) |>
-  `colnames<-`(c("minutes", "SE"))
-#>           minutes    SE
-#> raw       -11.515 1.540
-#> same_mode  -2.937 1.191
+c(minutes = coef(same_mode)[[highest]], SE = SE(same_mode)[[highest]])
+#> minutes      SE 
+#>  -2.937   1.191
 ```
 
 
 
-With the mode held constant, the gap falls from 11.5 to
-2.9 minutes, an average over modes that behave differently.
+In this additive model the gap is 2.9 minutes, against
+11.5 without the modes.
 These are associations. A car would not necessarily save a poorer worker that
 time, because richer and poorer families also live and work in different places.
 
@@ -233,7 +258,7 @@ tibble(
 #> 4      trip 35,661,062 35,661,062 272,860
 ```
 
-Every total matches. The population also matches zone by zone in
+Every total matches. The population can also be checked zone by zone against
 `read_od_table()`, which is built from Metrô's tables.
 
 
@@ -243,21 +268,30 @@ by_zone <- md |>
   summarise(estimate = sum(fe_pess), .by = zona)
 
 read_od_table(year = 2023) |>
-  inner_join(by_zone, by = c(code_zone = "zona")) |>
-  summarise(zones = n(), largest_difference = max(abs(pop - estimate)))
-#> # A tibble: 1 × 2
-#>   zones largest_difference
-#>   <int>              <dbl>
-#> 1   492           2.91e-11
+  sf::st_drop_geometry() |>
+  full_join(by_zone, by = c(code_zone = "zona")) |>
+  summarise(
+    zones = n(),
+    in_both = sum(!is.na(pop) & !is.na(estimate)),
+    in_neither = sum(is.na(pop) & is.na(estimate)),
+    largest_difference = max(abs(pop - estimate), na.rm = TRUE)
+  ) |>
+  as.data.frame()
+#>   zones in_both in_neither largest_difference
+#> 1   527     492         35           2.91e-11
 ```
 
+The population matches in the 492 zones that have one. The other 35 have no
+population in Metrô's table and no people in the microdata.
+
 The standard errors of these totals need care. All sampled households in a zone
-have the same weight, so the number of households has no sampling error by
+have the same weight and the design takes the sample size of each zone as
+fixed, so the standard error of the number of households is zero by
 construction. The person weights add up to a whole number of residents in every
-zone, which suggests that Metrô adjusted them to known populations. The design
-does not know about that adjustment, so the standard error of the total
-population is too large. Use the published totals as they are, and the design
-for means, shares and differences.
+zone, which suggests that Metrô adjusted them to known populations. If it did,
+the standard error of the total population is too large, because the design
+does not use that adjustment. Use the published totals as they are, and the
+design for means, shares and differences.
 
 The trips by type in Table 17 match as well, and so do the average times in
 Table 20 for the region.
@@ -315,22 +349,21 @@ data.frame(
   published = table_5,
   estimate = coef(residents),
   difference = coef(residents) - table_5,
-  se = SE(residents),
   row.names = NULL
 ) |>
   format(big.mark = ",", digits = 1, scientific = FALSE)
-#>             income published  estimate difference     se
-#> 1      Up to 2,640 3,753,636 3,751,414     -2,222 67,235
-#> 2   2,640 to 5,280 8,137,657 8,128,711     -8,946 96,273
-#> 3  5,280 to 10,560 6,496,267 6,506,627     10,360 91,012
-#> 4 10,560 to 15,840 1,546,482 1,547,553      1,071 46,220
-#> 5      Over 15,840 1,302,809 1,302,546       -263 37,308
+#>             income published  estimate difference
+#> 1      Up to 2,640 3,753,636 3,751,414     -2,222
+#> 2   2,640 to 5,280 8,137,657 8,128,711     -8,946
+#> 3  5,280 to 10,560 6,496,267 6,506,627     10,360
+#> 4 10,560 to 15,840 1,546,482 1,547,553      1,071
+#> 5      Over 15,840 1,302,809 1,302,546       -263
 ```
 
 These families did not declare their income, and Metrô gave them the average
 of their zone. The microdata has that average in `renda_fa`, but Table 5 counts
 the families in a different band. The largest difference is about 10,000
-residents, well below the standard error of that band.
+residents, or 0.2% of that band.
 
 
 

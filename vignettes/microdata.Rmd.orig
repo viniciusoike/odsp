@@ -101,6 +101,12 @@ them. The design follows that plan, with zones as strata and households as
 clusters. Call `subset()` on the design and leave the data unfiltered. The
 standard errors then still count the sampled households without a commute.
 
+The standard errors rest on two simplifications. Metrô also stratified the
+sample by household income, but the microdata does not identify those strata.
+The design also treats the weights as fixed, although Metrô seems to have
+adjusted them to known populations. The intervals below are therefore
+approximate.
+
 ## Commute time by family income
 
 ```{r by-income}
@@ -112,6 +118,8 @@ confint(time)
 ```{r by-income-check, include = FALSE}
 gap <- svycontrast(time, c(1, 0, 0, 0, -1))
 gap_ci <- confint(gap)
+first_two <- svycontrast(time, c(1, -1, 0, 0, 0))
+first_two_ci <- confint(first_two)
 n_commutes <- sum(md$commute)
 n_people <- n_distinct(md$id_pess[md$commute])
 ```
@@ -119,8 +127,11 @@ n_people <- n_distinct(md$id_pess[md$commute])
 Commutes take `r num(coef(time)[1])` minutes on average in the lowest income
 band and `r num(coef(time)[5])` in the highest. The averages are one way, door
 to door, and rest on `r num(n_commutes)` sampled commutes by
-`r num(n_people)` people. The time only starts to fall above R$ 5,280, since
-the first two bands are within the sampling error of each other.
+`r num(n_people)` people. The estimates are almost equal in the first two bands
+and fall from the third one on. The sample cannot tell which of the first two
+is higher: their difference is `r num(coef(first_two), 1)` minutes, with a 95%
+confidence interval from `r num(first_two_ci[1], 1)` to
+`r num(first_two_ci[2], 1)`.
 
 Overlapping intervals are a poor test of a difference. `svycontrast()` gives
 the difference between the first and last bands with its own standard error.
@@ -134,7 +145,7 @@ confint(gap)
 The gap is `r num(coef(gap), 1)` minutes, with a 95% confidence interval from
 `r num(gap_ci[1], 1)` to `r num(gap_ci[2], 1)`.
 
-## Mode explains most of the gap
+## The gap depends on the mode
 
 ```{r shares}
 shares <- svyby(~mode, ~income, commutes, svymean, na.rm = TRUE)
@@ -153,11 +164,11 @@ share <- function(band, mode) {
 
 Transit carries `r share(1, 1)`% of the commutes in the lowest band and
 `r share(5, 1)`% in the highest, where most go by car, taxi or
-motorcycle. Transit is also the slowest way to commute in every band. The
-averages by mode show a second, smaller difference. Transit commutes are shorter in the higher bands, while
-commutes by car, taxi or motorcycle take about 30 minutes in all of them.
+motorcycle. Transit is also the slowest way to commute in every band, so the
+mix of modes alone makes the average higher in the lower bands. The chart
+shows the averages within each mode.
 
-```{r chart, echo = FALSE, fig.alt = "Dot plot of average commute time by family income band in 2023, with 95% confidence intervals. The average for all modes falls from 47 minutes in the lowest band to 36 in the highest. Transit commutes fall from 74 to 62 minutes, trips by car, taxi or motorcycle stay near 30 minutes, and walking stays between 10 and 15 minutes."}
+```{r chart, echo = FALSE, fig.alt = "Dot plot of average commute time by family income band in 2023, with 95% confidence intervals. The average for all modes falls from 47 minutes in the lowest band to 36 in the highest. Transit commutes fall from 74 to 62 minutes, trips by car, taxi or motorcycle rise from 29 to 33 minutes, and walking stays between 10 and 15 minutes."}
 library(ggplot2)
 
 main_modes <- mode_names[1:3]
@@ -211,19 +222,31 @@ ggplot(lines, aes(income, minutes, color = mode, group = mode)) +
   ekioplot::theme_ekio()
 ```
 
-A regression puts a number on this. The coefficient of the highest band is its
-gap to the lowest one, first alone and then holding the mode constant.
+The gap between the lowest and the highest band changes with the mode, even in
+sign.
+
+```{r gap-by-mode}
+gap_in_mode <- function(m) {
+  time <- svyby(~duracao, ~income, subset(commutes, mode == m), svymean, covmat = TRUE)
+  gap <- svycontrast(time, c(1, 0, 0, 0, -1))
+  c(gap = coef(gap)[[1]], low = confint(gap)[1], high = confint(gap)[2])
+}
+gaps <- sapply(c("Transit", "Car, taxi, motorcycle", "Walking"), gap_in_mode)
+t(gaps)
+```
+
+By transit, commutes from the lowest band take `r num(gaps["gap", 1])` minutes
+longer than those from the highest. By car, taxi or motorcycle they take
+`r num(-gaps["gap", 2], 1)` minutes less.
+
+A regression with income and mode sums this up in one number. It assumes that
+the gap is the same in every mode, so read it as an average over modes that
+differ.
 
 ```{r regression}
-raw <- svyglm(duracao ~ income, design = commutes)
 same_mode <- svyglm(duracao ~ income + mode, design = commutes)
-
 highest <- "incomeOver 15,840"
-rbind(
-  raw = c(coef(raw)[highest], SE(raw)[highest]),
-  same_mode = c(coef(same_mode)[highest], SE(same_mode)[highest])
-) |>
-  `colnames<-`(c("minutes", "SE"))
+c(minutes = coef(same_mode)[[highest]], SE = SE(same_mode)[[highest]])
 ```
 
 ```{r regression-numbers, include = FALSE}
@@ -240,8 +263,8 @@ bikes <- md |>
   nrow()
 ```
 
-With the mode held constant, the gap falls from `r num(coef(gap), 1)` to
-`r num(adjusted, 1)` minutes, an average over modes that behave differently.
+In this additive model the gap is `r num(adjusted, 1)` minutes, against
+`r num(coef(gap), 1)` without the modes.
 These are associations. A car would not necessarily save a poorer worker that
 time, because richer and poorer families also live and work in different places.
 
@@ -284,7 +307,7 @@ tibble(
   as.data.frame()
 ```
 
-Every total matches. The population also matches zone by zone in
+Every total matches. The population can also be checked zone by zone against
 `read_od_table()`, which is built from Metrô's tables.
 
 ```{r zones}
@@ -293,17 +316,28 @@ by_zone <- md |>
   summarise(estimate = sum(fe_pess), .by = zona)
 
 read_od_table(year = 2023) |>
-  inner_join(by_zone, by = c(code_zone = "zona")) |>
-  summarise(zones = n(), largest_difference = max(abs(pop - estimate)))
+  sf::st_drop_geometry() |>
+  full_join(by_zone, by = c(code_zone = "zona")) |>
+  summarise(
+    zones = n(),
+    in_both = sum(!is.na(pop) & !is.na(estimate)),
+    in_neither = sum(is.na(pop) & is.na(estimate)),
+    largest_difference = max(abs(pop - estimate), na.rm = TRUE)
+  ) |>
+  as.data.frame()
 ```
 
+The population matches in the 492 zones that have one. The other 35 have no
+population in Metrô's table and no people in the microdata.
+
 The standard errors of these totals need care. All sampled households in a zone
-have the same weight, so the number of households has no sampling error by
+have the same weight and the design takes the sample size of each zone as
+fixed, so the standard error of the number of households is zero by
 construction. The person weights add up to a whole number of residents in every
-zone, which suggests that Metrô adjusted them to known populations. The design
-does not know about that adjustment, so the standard error of the total
-population is too large. Use the published totals as they are, and the design
-for means, shares and differences.
+zone, which suggests that Metrô adjusted them to known populations. If it did,
+the standard error of the total population is too large, because the design
+does not use that adjustment. Use the published totals as they are, and the
+design for means, shares and differences.
 
 The trips by type in Table 17 match as well, and so do the average times in
 Table 20 for the region.
@@ -353,7 +387,6 @@ data.frame(
   published = table_5,
   estimate = coef(residents),
   difference = coef(residents) - table_5,
-  se = SE(residents),
   row.names = NULL
 ) |>
   format(big.mark = ",", digits = 1, scientific = FALSE)
@@ -362,15 +395,19 @@ data.frame(
 These families did not declare their income, and Metrô gave them the average
 of their zone. The microdata has that average in `renda_fa`, but Table 5 counts
 the families in a different band. The largest difference is about 10,000
-residents, well below the standard error of that band.
+residents, or 0.2% of that band.
 
 ```{r checks, include = FALSE}
 # The prose above states these facts. Stop the build if one stops being true.
+# Two claims are not checked here, because they need the zone rows of Metrô's
+# workbook: the 24 families of Table 5 and the zone of residence of Table 20.
 person <- distinct(md, id_pess, .keep_all = TRUE)
 household <- distinct(md, id_dom, .keep_all = TRUE)
 zone_pop <- tapply(person$fe_pess, person$zona, sum)
 zone_weights <- tapply(household$fe_dom, household$zona, \(x) diff(range(x)))
 band_diff <- coef(residents) - table_5
+zones_2023 <- read_od_table(year = 2023)
+drivers <- filter(lines, mode == "Car, taxi, motorcycle")
 overall <- filter(lines, mode == "All modes")
 transit <- filter(lines, mode == "Transit")
 others <- filter(lines, !mode %in% c("Transit", "All modes"))
@@ -383,11 +420,17 @@ stopifnot(
   all(abs(coef(minutes_by_mode)[1:2] - published_modes$minutes_published) < 0.01),
   all(abs(coef(minutes_by_mode)[3:4] - c(12.9, 23.4)) < 0.05),
   abs(max(abs(band_diff)) - 10360) < 1,
-  all(abs(band_diff) < SE(residents)),
-  abs(coef(time)[1] - coef(time)[2]) < SE(svycontrast(time, c(1, -1, 0, 0, 0))),
+  round(100 * max(abs(band_diff)) / table_5[which.max(abs(band_diff))], 1) == 0.2,
+  first_two_ci[1] < 0 && first_two_ci[2] > 0,
+  gaps["low", "Transit"] > 0,
+  gaps["high", "Car, taxi, motorcycle"] < 0,
+  sum(!is.na(zones_2023$pop)) == 492,
+  setequal(zones_2023$code_zone[!is.na(zones_2023$pop)], by_zone$zona),
+  nrow(zones_2023) == 527,
   all(transit$minutes > max(others$minutes)),
   all(round(range(overall$minutes)) == c(36, 48)),
-  all(round(transit$minutes[c(1, 5)]) == c(74, 62))
+  all(round(transit$minutes[c(1, 5)]) == c(74, 62)),
+  all(round(drivers$minutes[c(1, 5)]) == c(29, 33))
 )
 ```
 
