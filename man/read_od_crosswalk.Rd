@@ -58,8 +58,8 @@ people work: jobs and jobs by sector.
 
 The shares of split zones are approximate. In the 48 zones split in 2017,
 \code{weight_pop} puts about 10\% of the residents in a different zone than the
-2007 sample does, and part of that gap is sampling noise. Prefer the newer
-to older direction, which needs no shares.
+2007 sample does, and sampling noise may explain part of that gap. Prefer
+the newer to older direction, which needs no shares.
 
 Weights apply to totals only. To move a mean or a share, crosswalk its
 numerator and denominator separately and divide afterwards: for income per
@@ -76,9 +76,11 @@ you accept treating those zones as 0.
 \section{Boundaries that moved between 2007 and 2017}{
 
 Some zone boundaries also moved between 2007 and 2017, and Metrô's table does
-not list these moves. They affect 0.1\% of residents, 0.4\% of trips, and 0.6\%
-of jobs in the region, measured with the coordinates of the 2017 microdata.
-Single zones can be off by much more. On the 2007 zones, the 2017 trips of
+not list these moves. They affect about 0.1\% of residents, 0.4\% of trips, and
+0.6\% of jobs in the region, measured with the coordinates of the 2017
+microdata. This leaves out overlaps under 1\% of both zones, which may be
+drawing noise; with them, the shares are 0.3\%, 1.4\%, and 2.1\%. Single zones
+can be off by much more. On the 2007 zones, the 2017 trips of
 Centro Cultural (23) and CEASA (105) are about 39\% too high, and those of
 Bela Vista (27), Liberdade (24), Vila Cordeiro (71), and Pires da Mota (22)
 are 13\% to 17\% too low. USP Leste II (174) and Parque do Carmo (212) get no
