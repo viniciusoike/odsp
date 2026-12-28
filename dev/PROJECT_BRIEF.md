@@ -1,6 +1,6 @@
 # odsp — Project Brief
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-25_
 
 Durable context for the odsp project: what it is for, how its repositories fit
 together, and what comes next. Working conventions for the package live in
@@ -91,6 +91,9 @@ Release, add the year's entries to `od_data_manifest()`, and extend
   weights and 2023 jobs weights. The method comparison behind these weights
   lives in odsp-data `analysis/crosswalk-2017-2023/`, and a Portuguese article
   for the EKIO site is in draft.
+- `vignette("microdata")` shows `od_survey_design()` on commute time by family
+  income in 2023. Its results are precomputed by
+  `data-raw/precompute-vignettes.R`.
 - `shiny-pod-dashboard` reads odsp on its `odsp-data-layer` branch, which
   waits for the boundary fix to be released.
 
@@ -100,8 +103,7 @@ Release, add the year's entries to `od_data_manifest()`, and extend
    correspondences for 1997 ↔ 2007 and 2007 ↔ 2017 (zones only split, never
    merge). The 1997 ↔ 2007 overlay shows boundary moves that the table does not
    list. 1977 and 1987 have zone maps but no correspondence.
-2. Prepare for CRAN or rOpenSci: a second vignette on the microdata,
-   `cran-comments.md`, and a submission pass.
+2. Prepare for CRAN or rOpenSci: `cran-comments.md` and a submission pass.
 3. Consider exposing Metrô's original, unaggregated tables as a faithful layer
    next to the derived ones.
 
