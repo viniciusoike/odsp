@@ -67,6 +67,9 @@ env var `ODSP_DATA_URL`.
   regenerated `NAMESPACE` and `man/`.
 - testthat 3rd edition. Network-free tests live in `tests/testthat/`; do not add
   tests that hit the network in CI.
+- `vignettes/microdata.Rmd` is generated: edit `vignettes/microdata.Rmd.orig`
+  and run `Rscript data-raw/precompute-vignettes.R`. It holds precomputed
+  results, so the package builds without the microdata.
 - Internal functions: mark with `#' @keywords internal` + `#' @noRd`.
 - Every public reader takes `year` and validates it via `check_od_year()`, so
   adding a wave never breaks the API.

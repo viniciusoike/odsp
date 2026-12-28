@@ -5,6 +5,8 @@
   2007 totals to the 2017 zones. The help page names 2007 zones whose totals
   are far off, because Metrô's table leaves out some boundary moves.
 * Fixed the readers treating a `year` given as a factor as its level number.
+* Added `vignette("microdata")`, which estimates commute time by family income
+  from the 2023 microdata and compares the design with Metrô's tables.
 
 # odsp 0.1.1
 
