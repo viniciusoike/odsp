@@ -39,6 +39,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/comparing-2017-2023.html">Comparing the 2017 and 2023 waves</a></li>
+    <li><a class="dropdown-item" href="../articles/microdata.html">Estimating from the microdata</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -231,7 +232,9 @@ of the level you want to analyse.</p>
 <span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">design</span>, one <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">svytotal</a></span><span class="op">(</span><span class="op">~</span><span class="va">one</span>, <span class="va">design</span><span class="op">)</span></span></code></pre></div>
 <p>The microdata is unaggregated, so you can build your own groupings
-instead of the derived ones in <code><a href="../reference/read_od_table.html">read_od_table()</a></code>.</p>
+instead of the derived ones in <code><a href="../reference/read_od_table.html">read_od_table()</a></code>.
+<code><a href="../articles/microdata.html">vignette("microdata")</a></code> works through an example, with
+standard errors and a comparison with Metrô’s tables.</p>
 </div>
 <div class="section level2">
 <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>

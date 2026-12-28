@@ -1,5 +1,12 @@
 # Changelog
 
+## odsp (development version)
+
+- Added
+  [`vignette("microdata")`](https://viniciusoike.github.io/odsp/articles/microdata.md),
+  which estimates commute time by family income from the 2023 microdata
+  and compares the design with Metrô’s tables.
+
 ## odsp 0.1.1
 
 - Fixed

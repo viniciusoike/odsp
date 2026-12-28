@@ -202,6 +202,9 @@ survey::svytotal(~one, design)
 The microdata is unaggregated, so you can build your own groupings
 instead of the derived ones in
 [`read_od_table()`](https://viniciusoike.github.io/odsp/reference/read_od_table.md).
+[`vignette("microdata")`](https://viniciusoike.github.io/odsp/articles/microdata.md)
+works through an example, with standard errors and a comparison with
+Metrô’s tables.
 
 ## Caching
 

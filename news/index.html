@@ -20,6 +20,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/comparing-2017-2023.html">Comparing the 2017 and 2023 waves</a></li>
+    <li><a class="dropdown-item" href="../articles/microdata.html">Estimating from the microdata</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -36,6 +37,10 @@
       <small>Source: <a href="https://github.com/viniciusoike/odsp/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="odsp-development-version">odsp (development version)<a class="anchor" aria-label="anchor" href="#odsp-development-version"></a></h2>
+<ul><li>Added <code><a href="../articles/microdata.html">vignette("microdata")</a></code>, which estimates commute time by family income from the 2023 microdata and compares the design with Metrô’s tables.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="odsp-011">odsp 0.1.1<a class="anchor" aria-label="anchor" href="#odsp-011"></a></h2>
 <ul><li>Fixed <code><a href="../reference/od_survey_design.html">od_survey_design()</a></code> to cluster by household (<code>id_dom</code>). Standard errors at the person, family, and trip levels were too small, because the design treated members, families, and trips of one household as independent. At the family level the change matters mostly for totals. The trip level now also counts the sampled households that made no trips. Point estimates do not change. The input must now contain <code>id_dom</code>, without blank ids (<a href="https://github.com/viniciusoike/odsp/issues/13" class="external-link">#13</a>).</li>
