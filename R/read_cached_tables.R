@@ -15,7 +15,8 @@ od_assets <- function(year) {
       geo = "geo_pod.rds",
       travel = "tbl_pod_travel.rds",
       geo_travel = "geo_pod_travel.rds",
-      crosswalk = "crosswalk_2007_2017.csv.gz"
+      crosswalk = "crosswalk_2007_2017.csv.gz",
+      areas = "harmonized_areas_1997_2007.csv.gz"
     ),
     `2023` = list(
       table = "tbl_pod_2023.csv.gz",
@@ -110,6 +111,16 @@ read_cached_crosswalk <- function(year, refresh = FALSE) {
   vroom::vroom(
     od_cache_fetch(od_assets(year)$crosswalk, year, refresh = refresh),
     col_types = "iiddcccdd",
+    show_col_types = FALSE
+  )
+}
+
+# Areas that compare 1997 with 2007, hosted with 2017: neither year has a
+# release of its own.
+read_cached_areas <- function(refresh = FALSE) {
+  vroom::vroom(
+    od_cache_fetch(od_assets(2017)$areas, 2017, refresh = refresh),
+    col_types = "idcdl",
     show_col_types = FALSE
   )
 }

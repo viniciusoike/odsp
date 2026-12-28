@@ -71,12 +71,24 @@ fixture_crosswalk <- function(older, newer) {
   rbind(forward, backward)
 }
 
+# Harmonized areas: 1997 zones 1 and 2 are merged, and zone 3 split in 2007.
+fixture_areas <- function() {
+  tibble::tibble(
+    year = c(1997L, 1997L, 1997L, 2007L, 2007L, 2007L, 2007L),
+    code_zone = c(1, 2, 3, 1, 2, 3, 4),
+    name_zone = c("A", "B", "C", "A", "B", "C", "C2"),
+    code_area = c(1, 1, 3, 1, 1, 3, 3),
+    is_merged = c(TRUE, TRUE, FALSE, TRUE, TRUE, FALSE, FALSE)
+  )
+}
+
 fixture_assets <- function() {
   list(
     `2017` = list(
       tbl_pod.csv.gz = fixture_zone_table(2017),
       geo_pod.rds = fixture_sf(fixture_zone_table(2017)),
-      crosswalk_2007_2017.csv.gz = fixture_crosswalk(2007L, 2017L)
+      crosswalk_2007_2017.csv.gz = fixture_crosswalk(2007L, 2017L),
+      harmonized_areas_1997_2007.csv.gz = fixture_areas()
     ),
     `2023` = list(
       tbl_pod_2023.csv.gz = fixture_zone_table(2023),
