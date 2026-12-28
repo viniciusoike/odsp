@@ -39,7 +39,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="odsp-development-version">odsp (development version)<a class="anchor" aria-label="anchor" href="#odsp-development-version"></a></h2>
-<ul><li>Added <code><a href="../articles/microdata.html">vignette("microdata")</a></code>, which estimates commute time by family income from the 2023 microdata and compares the design with Metrô’s tables.</li>
+<ul><li>Added the 2007-2017 pair to <code><a href="../reference/read_od_crosswalk.html">read_od_crosswalk()</a></code>, from Metrô’s official correspondence. It has weights from the 2010 census and the 2017 jobs to carry 2007 totals to the 2017 zones. The help page names 2007 zones whose totals are far off, because Metrô’s table leaves out some boundary moves.</li>
+<li>Fixed the readers treating a <code>year</code> given as a factor as its level number.</li>
+<li>Added <code><a href="../articles/microdata.html">vignette("microdata")</a></code>, which estimates commute time by family income from the 2023 microdata and compares the design with Metrô’s tables.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="odsp-011">odsp 0.1.1<a class="anchor" aria-label="anchor" href="#odsp-011"></a></h2>

@@ -2,6 +2,14 @@
 
 ## odsp (development version)
 
+- Added the 2007-2017 pair to
+  [`read_od_crosswalk()`](https://viniciusoike.github.io/odsp/reference/read_od_crosswalk.md),
+  from Metrô’s official correspondence. It has weights from the 2010
+  census and the 2017 jobs to carry 2007 totals to the 2017 zones. The
+  help page names 2007 zones whose totals are far off, because Metrô’s
+  table leaves out some boundary moves.
+- Fixed the readers treating a `year` given as a factor as its level
+  number.
 - Added
   [`vignette("microdata")`](https://viniciusoike.github.io/odsp/articles/microdata.md),
   which estimates commute time by family income from the 2023 microdata

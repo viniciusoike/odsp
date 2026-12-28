@@ -32,7 +32,7 @@ are downloaded on first use.
 Translate zones between survey years.
 
 - [`read_od_crosswalk()`](https://viniciusoike.github.io/odsp/reference/read_od_crosswalk.md)
-  : Read the 2017-2023 zone crosswalk
+  : Read the zone crosswalk between two survey years
 
 ## Microdata and survey designs
 

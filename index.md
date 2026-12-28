@@ -19,7 +19,7 @@ three layers of data.
     [`read_od_municipalities()`](https://viniciusoike.github.io/odsp/reference/read_od_zones.md)
     return the survey boundaries as `sf` objects, and
     [`read_od_crosswalk()`](https://viniciusoike.github.io/odsp/reference/read_od_crosswalk.md)
-    maps the 2017 zones to the 2023 zones.
+    links the zones of 2007 to 2017 and of 2017 to 2023.
 3.  [`read_od_microdata()`](https://viniciusoike.github.io/odsp/reference/read_od_microdata.md)
     reads the household-travel microdata, and
     [`od_survey_design()`](https://viniciusoike.github.io/odsp/reference/od_survey_design.md)
