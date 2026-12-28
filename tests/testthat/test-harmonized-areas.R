@@ -40,28 +40,41 @@ test_that("a corrupted areas download fails its integrity check", {
 
 test_that("a 1997 crosswalk points to the harmonized areas", {
   local_no_download()
-  expect_error(
-    read_od_crosswalk(from = 1997, to = 2007),
-    "read_od_harmonized_areas",
-    class = "odsp_year_error"
-  )
-  expect_error(
-    read_od_crosswalk(from = 2017, to = 1997),
-    "read_od_harmonized_areas",
-    class = "odsp_year_error"
-  )
+  for (year in list(1997, 1997L, "1997", factor("1997"))) {
+    expect_error(
+      read_od_crosswalk(from = year, to = 2007),
+      "read_od_harmonized_areas",
+      class = "odsp_year_error"
+    )
+    expect_error(
+      read_od_crosswalk(from = 2017, to = year),
+      "read_od_harmonized_areas",
+      class = "odsp_year_error"
+    )
+  }
+})
+
+test_that("other invalid years keep their own message next to 1997", {
+  local_no_download()
+  for (year in list(NULL, NA, c(1997, 2007), 1987)) {
+    expect_error(
+      read_od_crosswalk(from = year, to = 1997),
+      "`from` must be one of",
+      class = "odsp_year_error"
+    )
+  }
 })
 
 # Real artifact ----------------------------------------------------------------
-# Needs ODSP_DATA_DIR, as in test-crosswalk.R.
+# fixtures/ has a copy of the published file, so CI checks the bundled manifest.
 
 test_that("the real areas pass the bundled manifest", {
-  data_dir <- Sys.getenv("ODSP_DATA_DIR")
-  skip_if(data_dir == "", "ODSP_DATA_DIR is not set")
   withr::local_options(
-    odsp.data_url = data_dir,
+    odsp.data_url = test_path("fixtures"),
     odsp.cache_dir = withr::local_tempdir()
   )
+  file <- "harmonized_areas_1997_2007.csv.gz"
+  expect_true(file %in% names(od_data_manifest()[["2017"]]))
   areas <- read_od_harmonized_areas()
   expect_identical(vapply(areas, class, character(1)), area_types)
   expect_false(anyNA(areas))
@@ -75,13 +88,18 @@ test_that("the real areas pass the bundled manifest", {
   expect_length(unique(old$code_area), 287L)
   expect_equal(sum(old$is_merged), 165L)
   expect_length(unique(old$code_area[old$is_merged]), 63L)
+})
 
-  # 2017 totals reach the areas through the 2007 zones.
-  table_2017 <- read_od_table(2017)[c("code_zone", "pop")]
+test_that("2017 zones reach every area through the 2007 zones", {
+  data_dir <- Sys.getenv("ODSP_DATA_DIR")
+  skip_if(data_dir == "", "ODSP_DATA_DIR is not set")
+  withr::local_options(
+    odsp.data_url = data_dir,
+    odsp.cache_dir = withr::local_tempdir()
+  )
+  areas <- read_od_harmonized_areas()
+  new <- areas[areas$year == 2007, ]
   to_2007 <- read_od_crosswalk(from = 2017, to = 2007)
-  parent <- to_2007$code_zone_to[
-    match(table_2017$code_zone, to_2007$code_zone_from)
-  ]
-  area <- new$code_area[match(parent, new$code_zone)]
-  expect_setequal(area, old$code_area)
+  area <- new$code_area[match(to_2007$code_zone_to, new$code_zone)]
+  expect_setequal(area, areas$code_area)
 })

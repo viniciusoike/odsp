@@ -392,18 +392,9 @@ read_od_municipalities <- function(year = 2017) {
 #'   )
 #' }
 read_od_crosswalk <- function(from = 2017, to = 2023, refresh = FALSE) {
-  if (1997 %in% c(from, to)) {
-    cli::cli_abort(
-      c(
-        "There is no crosswalk for 1997.",
-        "i" = "Compare 1997 with 2007 on the areas of {.fn read_od_harmonized_areas}."
-      ),
-      class = "odsp_year_error"
-    )
-  }
   years <- c(2007L, od_available_years())
-  from <- check_od_year(from, years)
-  to <- check_od_year(to, years)
+  from <- check_crosswalk_year(from, years)
+  to <- check_crosswalk_year(to, years)
   if (from == to) {
     cli::cli_abort(
       c(
@@ -427,6 +418,26 @@ read_od_crosswalk <- function(from = 2017, to = 2023, refresh = FALSE) {
   xw[xw$year_from == from & xw$year_to == to, ]
 }
 
+# check_od_year() for the crosswalk, with a pointer for 1997.
+check_crosswalk_year <- function(
+  year,
+  years,
+  arg = rlang::caller_arg(year),
+  call = rlang::caller_env()
+) {
+  if (length(year) == 1L && year %in% 1997) {
+    cli::cli_abort(
+      c(
+        "There is no crosswalk for 1997.",
+        "i" = "Compare 1997 with 2007 on the areas of {.fn read_od_harmonized_areas}."
+      ),
+      class = "odsp_year_error",
+      call = call
+    )
+  }
+  check_od_year(year, years, arg = arg, call = call)
+}
+
 # Harmonized areas -------------------------------------------------------------
 
 #' Read the areas that compare the 1997 and 2007 zones
@@ -443,7 +454,8 @@ read_od_crosswalk <- function(from = 2017, to = 2023, refresh = FALSE) {
 #' 1997 boundaries.
 #'
 #' odsp has no tables or microdata for 1997 and 2007, so use the areas with your
-#' own copy of Metrô's data. To add 2017, first carry its totals to the 2007
+#' own copy of Metrô's data. Match `code_zone` to Metrô's numeric zone codes of
+#' the same year, because the two years number the zones differently. To add 2017, first carry its totals to the 2007
 #' zones with [read_od_crosswalk()].
 #'
 #' @section Limits:
@@ -451,10 +463,12 @@ read_od_crosswalk <- function(from = 2017, to = 2023, refresh = FALSE) {
 #'   lose their own detail. The other 224 stay alone, which gives 287 areas.
 #'   Merged areas hold 49% of the 2007 residents. Eight of them cross a municipal
 #'   border, so the areas do not add up to municipalities.
-#' * **Remaining error.** In the 2000 and 2010 censuses, about 0.5% of residents
-#'   are still in the wrong area, and 20 to 23 of the 287 areas are off by more
-#'   than 5%. This leaves out overlaps under 1% of both zones, which may be
-#'   drawing noise; with them, the figures are 0.6% and 24 to 27 areas.
+#' * **Remaining error.** In the 2000 and 2010 censuses, 20 to 23 of the 287
+#'   areas are off by more than 5% in residents. The net error of the area totals
+#'   is about 0.5% of residents, and slightly more, 0.5% to 0.6%, are in another
+#'   area, because opposite moves cancel in the totals. This leaves out overlaps
+#'   under 1% of both zones, which may be drawing noise. With them, the figures
+#'   are 24 to 27 areas, 0.6%, and 0.8%.
 #' * **No test on the 1997 data.** The 1997 microdata has no coordinates, so the
 #'   method cannot be tested on it. The groups come from the 2007 microdata, and
 #'   the error above comes from the censuses.
@@ -477,11 +491,13 @@ read_od_crosswalk <- function(from = 2017, to = 2023, refresh = FALSE) {
 #' \dontrun{
 #' areas <- read_od_harmonized_areas()
 #'
-#' # `pop_1997` is your table of 1997 residents, by `code_zone`
+#' # `pop_1997` is your table of 1997 residents, by `code_zone`. The join fails
+#' # if a zone of yours is not in the areas, instead of dropping its residents.
 #' pop_1997 |>
 #'   dplyr::inner_join(
 #'     dplyr::filter(areas, year == 1997),
-#'     by = "code_zone"
+#'     by = "code_zone",
+#'     unmatched = c("error", "drop")
 #'   ) |>
 #'   dplyr::summarise(pop = sum(pop), .by = code_area)
 #' }

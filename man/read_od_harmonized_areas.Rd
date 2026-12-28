@@ -29,7 +29,8 @@ residents, trips, or jobs of either zone. Zones that only split keep their
 1997 boundaries.
 
 odsp has no tables or microdata for 1997 and 2007, so use the areas with your
-own copy of Metrô's data. To add 2017, first carry its totals to the 2007
+own copy of Metrô's data. Match \code{code_zone} to Metrô's numeric zone codes of
+the same year, because the two years number the zones differently. To add 2017, first carry its totals to the 2007
 zones with \code{\link[=read_od_crosswalk]{read_od_crosswalk()}}.
 }
 \section{Limits}{
@@ -39,10 +40,12 @@ zones with \code{\link[=read_od_crosswalk]{read_od_crosswalk()}}.
 lose their own detail. The other 224 stay alone, which gives 287 areas.
 Merged areas hold 49\% of the 2007 residents. Eight of them cross a municipal
 border, so the areas do not add up to municipalities.
-\item \strong{Remaining error.} In the 2000 and 2010 censuses, about 0.5\% of residents
-are still in the wrong area, and 20 to 23 of the 287 areas are off by more
-than 5\%. This leaves out overlaps under 1\% of both zones, which may be
-drawing noise; with them, the figures are 0.6\% and 24 to 27 areas.
+\item \strong{Remaining error.} In the 2000 and 2010 censuses, 20 to 23 of the 287
+areas are off by more than 5\% in residents. The net error of the area totals
+is about 0.5\% of residents, and slightly more, 0.5\% to 0.6\%, are in another
+area, because opposite moves cancel in the totals. This leaves out overlaps
+under 1\% of both zones, which may be drawing noise. With them, the figures
+are 24 to 27 areas, 0.6\%, and 0.8\%.
 \item \strong{No test on the 1997 data.} The 1997 microdata has no coordinates, so the
 method cannot be tested on it. The groups come from the 2007 microdata, and
 the error above comes from the censuses.
@@ -58,11 +61,13 @@ that are still off.
 \dontrun{
 areas <- read_od_harmonized_areas()
 
-# `pop_1997` is your table of 1997 residents, by `code_zone`
+# `pop_1997` is your table of 1997 residents, by `code_zone`. The join fails
+# if a zone of yours is not in the areas, instead of dropping its residents.
 pop_1997 |>
   dplyr::inner_join(
     dplyr::filter(areas, year == 1997),
-    by = "code_zone"
+    by = "code_zone",
+    unmatched = c("error", "drop")
   ) |>
   dplyr::summarise(pop = sum(pop), .by = code_area)
 }
