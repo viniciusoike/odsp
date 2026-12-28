@@ -45,10 +45,10 @@ fixture_travel <- function(year, geo = FALSE) {
 }
 
 # A two-direction crosswalk: one unchanged, one renumbered, and one split zone.
-fixture_crosswalk <- function() {
+fixture_crosswalk <- function(older, newer) {
   forward <- tibble::tibble(
-    year_from = 2017L,
-    year_to = 2023L,
+    year_from = older,
+    year_to = newer,
     code_zone_from = c(1, 2, 3, 3),
     code_zone_to = c(1, 3, 4, 5),
     name_zone_from = c("A", "B", "C", "C"),
@@ -58,8 +58,8 @@ fixture_crosswalk <- function() {
     weight_jobs = c(1, 1, 0.9, 0.1)
   )
   backward <- tibble::tibble(
-    year_from = 2023L,
-    year_to = 2017L,
+    year_from = newer,
+    year_to = older,
     code_zone_from = forward$code_zone_to,
     code_zone_to = forward$code_zone_from,
     name_zone_from = forward$name_zone_to,
@@ -75,7 +75,8 @@ fixture_assets <- function() {
   list(
     `2017` = list(
       tbl_pod.csv.gz = fixture_zone_table(2017),
-      geo_pod.rds = fixture_sf(fixture_zone_table(2017))
+      geo_pod.rds = fixture_sf(fixture_zone_table(2017)),
+      crosswalk_2007_2017.csv.gz = fixture_crosswalk(2007L, 2017L)
     ),
     `2023` = list(
       tbl_pod_2023.csv.gz = fixture_zone_table(2023),
@@ -85,7 +86,7 @@ fixture_assets <- function() {
       cities_2023.rds = fixture_sf(tibble::tibble(code_muni = c(1, 2))),
       tbl_pod_travel_2023.rds = fixture_travel(2023),
       geo_pod_travel_2023.rds = fixture_travel(2023, geo = TRUE),
-      crosswalk_2017_2023.csv.gz = fixture_crosswalk()
+      crosswalk_2017_2023.csv.gz = fixture_crosswalk(2017L, 2023L)
     )
   )
 }
@@ -106,10 +107,14 @@ local_od_data_source <- function(env = parent.frame()) {
   dir.create(source_dir)
   cache_dir <- withr::local_tempdir(.local_envir = env)
 
+  # One folder per year, like the releases, so a wrong year finds no file.
   assets <- fixture_assets()
-  manifest <- lapply(assets, function(files) {
+  manifest <- lapply(stats::setNames(nm = names(assets)), function(year) {
+    files <- assets[[year]]
+    year_dir <- file.path(source_dir, paste0("data-", year))
+    dir.create(year_dir)
     specs <- lapply(names(files), function(file) {
-      path <- file.path(source_dir, file)
+      path <- file.path(year_dir, file)
       write_fixture(files[[file]], path)
       list(
         md5 = unname(tools::md5sum(path)),
@@ -120,7 +125,7 @@ local_od_data_source <- function(env = parent.frame()) {
   })
 
   withr::local_options(
-    odsp.data_url = source_dir,
+    odsp.data_url = file.path(source_dir, "data-{year}"),
     odsp.cache_dir = cache_dir,
     .local_envir = env
   )

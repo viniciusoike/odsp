@@ -14,7 +14,8 @@ od_assets <- function(year) {
       table = "tbl_pod.csv.gz",
       geo = "geo_pod.rds",
       travel = "tbl_pod_travel.rds",
-      geo_travel = "geo_pod_travel.rds"
+      geo_travel = "geo_pod_travel.rds",
+      crosswalk = "crosswalk_2007_2017.csv.gz"
     ),
     `2023` = list(
       table = "tbl_pod_2023.csv.gz",
@@ -103,10 +104,11 @@ read_cached_pod_travel_tables <- function(
   dat
 }
 
-# Zone crosswalk: both directions in one file, hosted with 2023.
-read_cached_crosswalk <- function(refresh = FALSE) {
+# Zone crosswalk between `year` and the wave before it: both directions in one
+# file, hosted with the newer wave.
+read_cached_crosswalk <- function(year, refresh = FALSE) {
   vroom::vroom(
-    od_cache_fetch(od_assets(2023)$crosswalk, 2023, refresh = refresh),
+    od_cache_fetch(od_assets(year)$crosswalk, year, refresh = refresh),
     col_types = "iiddcccdd",
     show_col_types = FALSE
   )

@@ -40,7 +40,10 @@ test_that("download_od_table fetches the 2023 assets", {
 
 test_that("a corrupted 2023 download fails its integrity check", {
   source_dir <- local_od_data_source()
-  writeLines("corrupted", file.path(source_dir, "tbl_pod_2023.csv.gz"))
+  writeLines(
+    "corrupted",
+    file.path(source_dir, "data-2023", "tbl_pod_2023.csv.gz")
+  )
   expect_error(
     read_od_table(year = 2023),
     class = "odsp_checksum_error"
