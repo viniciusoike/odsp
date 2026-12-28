@@ -41,6 +41,9 @@ still have moved between 2007 and 2017, as described below.
 odsp has no tables or microdata for 2007. Use the 2007 crosswalk with your
 own copy of Metrô's 2007 data, which \code{\link[=read_od_microdata]{read_od_microdata()}} reads through
 \code{path}. To go from 2007 to 2023, carry the totals to 2017 first.
+
+There is no crosswalk for 1997. \code{\link[=read_od_harmonized_areas]{read_od_harmonized_areas()}} compares it with
+2007 on larger areas.
 }
 \section{Weights}{
 

@@ -94,6 +94,11 @@ Release, add the year's entries to `od_data_manifest()`, and extend
 - **Crosswalk 2007 ↔ 2017**: same method and reader, with census 2010 and 2017
   jobs weights. The file is hosted in the `data-2017` Release. 2007 is not in
   `od_available_years()`, because odsp serves no other 2007 data.
+- **Areas 1997 ↔ 2007**: `read_od_harmonized_areas()` merges the 1997 zones that
+  exchanged 5% or more of their residents, trips or jobs. 165 of 389 zones lose
+  their detail and about 20 of the 287 areas stay off by more than 5%. The 1997
+  data cannot test the method. The options are in odsp-data
+  `analysis/crosswalk-1997-2017/`.
 - `vignette("microdata")` shows `od_survey_design()` on commute time by family
   income in 2023. Its results are precomputed by
   `data-raw/precompute-vignettes.R`.
@@ -102,10 +107,8 @@ Release, add the year's entries to `od_data_manifest()`, and extend
 
 ## Next steps
 
-1. Decide how to harmonize 1997 ↔ 2007. Boundary moves missing from Metrô's
-   table put 61 of the 389 zones of 1997 off by more than 5% in residents. The
-   options and their numbers are in odsp-data `analysis/crosswalk-1997-2017/`.
-   1977 and 1987 have zone maps but no correspondence.
+1. Consider harmonizing 1977 and 1987, which have zone maps but no
+   correspondence.
 2. Prepare for CRAN or rOpenSci: `cran-comments.md` and a submission pass.
 3. Consider exposing Metrô's original, unaggregated tables as a faithful layer
    next to the derived ones.

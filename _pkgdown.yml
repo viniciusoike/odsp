@@ -27,6 +27,7 @@ reference:
   desc: Translate zones between survey years.
   contents:
   - read_od_crosswalk
+  - read_od_harmonized_areas
 
 - title: Microdata and survey designs
   desc: >

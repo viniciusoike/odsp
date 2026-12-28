@@ -126,6 +126,10 @@ od_data_manifest <- function() {
       "crosswalk_2007_2017.csv.gz" = list(
         md5 = "e7ddfdcf12f3e79599b87a91876a468f",
         bytes = 16483L
+      ),
+      "harmonized_areas_1997_2007.csv.gz" = list(
+        md5 = "22fab412834b58cde6efe102f3538ed6",
+        bytes = 7562L
       )
     ),
     `2023` = list(
