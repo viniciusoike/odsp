@@ -51,6 +51,10 @@ your own copy of Metrô's 2007 data, which
 reads through `path`. To go from 2007 to 2023, carry the totals to 2017
 first.
 
+There is no crosswalk for 1997.
+[`read_od_harmonized_areas()`](https://viniciusoike.github.io/odsp/reference/read_od_harmonized_areas.md)
+compares it with 2007 on larger areas.
+
 ## Weights
 
 From a newer to an older year, every weight is 1: sum the newer zones

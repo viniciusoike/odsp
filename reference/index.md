@@ -33,6 +33,8 @@ Translate zones between survey years.
 
 - [`read_od_crosswalk()`](https://viniciusoike.github.io/odsp/reference/read_od_crosswalk.md)
   : Read the zone crosswalk between two survey years
+- [`read_od_harmonized_areas()`](https://viniciusoike.github.io/odsp/reference/read_od_harmonized_areas.md)
+  : Read the areas that compare the 1997 and 2007 zones
 
 ## Microdata and survey designs
 

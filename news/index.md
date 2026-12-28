@@ -8,6 +8,12 @@
   census and the 2017 jobs to carry 2007 totals to the 2017 zones. The
   help page names 2007 zones whose totals are far off, because Metrô’s
   table leaves out some boundary moves.
+- Added
+  [`read_od_harmonized_areas()`](https://viniciusoike.github.io/odsp/reference/read_od_harmonized_areas.md),
+  which gives the 1997 and 2007 zones common areas. It merges the 1997
+  zones whose boundaries moved, so 165 of the 389 zones lose their own
+  detail. The help page states the remaining error and that the method
+  cannot be tested on the 1997 data.
 - Fixed the readers treating a `year` given as a factor as its level
   number.
 - Added
